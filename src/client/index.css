@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-rd-orange: #ff4500;
+  --color-rd-orange-hover: #d93a00;
+  --color-rd-blue: #0079d3;
+  --color-rd-green: #1a8917;
+  --color-rd-red: #d32f2f;
+
+  --color-rd-bg: #ffffff;
+  --color-rd-card: #ffffff;
+  --color-rd-subtle: #f6f7f8;
+  --color-rd-border: #edeff1;
+  --color-rd-text: #1a1a1b;
+  --color-rd-muted: #576f76;
+  --color-rd-faint: #878a8c;
+
+  --color-rd-dark-bg: #0b1416;
+  --color-rd-dark-card: #1a1a1b;
+  --color-rd-dark-subtle: #272729;
+  --color-rd-dark-border: #343536;
+  --color-rd-dark-text: #d7dadc;
+  --color-rd-dark-muted: #818384;
+  --color-rd-dark-faint: #a6a6a6;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-rd-bg);
+    color: var(--color-rd-text);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-color: var(--color-rd-dark-bg);
+      color: var(--color-rd-dark-text);
+    }
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-rd-orange);
+    outline-offset: 2px;
+  }
+}
