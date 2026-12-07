@@ -1,0 +1,452 @@
+import { getCargoMultipliers } from '../../shared/game';
+
+type CargoJourneyProps = {
+  word?: string;
+  detailed?: boolean;
+  className?: string;
+};
+
+type CheckpointIconKind = 'language' | 'book' | 'home';
+
+type Checkpoint = {
+  x: number;
+  y: number;
+  badgeY: number;
+  label: string;
+  value: string;
+  icon: CheckpointIconKind;
+  color: string;
+  soft: string;
+};
+
+const MAP = {
+  water: '#e3f6ff',
+  waterLine: '#c6ecfb',
+  land: '#b9e8c8',
+  landAlt: '#a4dfb9',
+  landEdge: '#7bc9a0',
+  ink: '#123c4a',
+  coral: '#ff5a36',
+  suitcase: '#6fc7ef',
+  cream: '#fff8e6',
+  blue: '#2b8cc4',
+  blueSoft: '#dff3ff',
+  green: '#2f9e6b',
+  greenSoft: '#ddf6e7',
+  orangeSoft: '#ffe6c7',
+  white: '#ffffff',
+} as const;
+
+const CHECKPOINTS: Checkpoint[] = [
+  {
+    x: 200,
+    y: 150,
+    badgeY: 100,
+    label: 'LANGUAGE',
+    value: 'Italian',
+    icon: 'language',
+    color: MAP.blue,
+    soft: MAP.blueSoft,
+  },
+  {
+    x: 330,
+    y: 170,
+    badgeY: 120,
+    label: 'OLD MEANING',
+    value: 'little shadow',
+    icon: 'book',
+    color: MAP.green,
+    soft: MAP.greenSoft,
+  },
+  {
+    x: 450,
+    y: 120,
+    badgeY: 70,
+    label: 'HOME',
+    value: 'Italy',
+    icon: 'home',
+    color: MAP.coral,
+    soft: MAP.orangeSoft,
+  },
+];
+
+const ROUTE = [
+  { x: 80, y: 190 },
+  { x: 200, y: 150 },
+  { x: 330, y: 170 },
+  { x: 450, y: 120 },
+  { x: 545, y: 150 },
+];
+
+const ROUTE_PATH = ROUTE.map(
+  (point, index) => `${index === 0 ? 'M' : 'L'}${point.x} ${point.y}`
+).join(' ');
+
+const gain = getCargoMultipliers(false, false).gain;
+const CARGO_VALUES = [
+  100,
+  Math.round(100 * gain),
+  Math.round(100 * gain * gain),
+  Math.round(100 * gain * gain * gain),
+];
+
+const CheckpointIcon = ({
+  kind,
+  color,
+  soft,
+}: {
+  kind: CheckpointIconKind;
+  color: string;
+  soft: string;
+}) => {
+  if (kind === 'language') {
+    return (
+      <>
+        <path
+          d="M-12 -8 H12 Q15 -8 15 -5 V3 Q15 6 12 6 H-2 L-7 11 L-6 6 H-12 Q-15 6 -15 3 V-5 Q-15 -8 -12 -8 Z"
+          fill={soft}
+          stroke={color}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+        />
+        <circle cx={-5} cy={-1} r={1.2} fill={color} />
+        <circle cx={0} cy={-1} r={1.2} fill={color} />
+        <circle cx={5} cy={-1} r={1.2} fill={color} />
+      </>
+    );
+  }
+
+  if (kind === 'book') {
+    return (
+      <>
+        <path
+          d="M-11 -6 C-8 -9 -3 -9 0 -6 V8 C-3 5 -8 5 -11 8 Z"
+          fill={soft}
+          stroke={color}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+        />
+        <path
+          d="M11 -6 C8 -9 3 -9 0 -6 V8 C3 5 8 5 11 8 Z"
+          fill={soft}
+          stroke={color}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+        />
+        <path d="M0 -6 V8" stroke={color} strokeWidth={1.5} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <path
+        d="M0 -11 C-6 -11 -11 -6 -11 0 C-11 7 0 13 0 13 C0 13 11 7 11 0 C11 -6 6 -11 0 -11 Z"
+        fill={soft}
+        stroke={color}
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+      />
+      <circle cx={0} cy={0} r={3.5} fill={MAP.white} />
+    </>
+  );
+};
+
+const Tree = ({
+  x,
+  y,
+  scale = 1,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+}) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <path d="M0 -10 L7 4 H-7 Z" fill={MAP.green} />
+    <path d="M0 -4 L5 7 H-5 Z" fill={MAP.green} opacity={0.85} />
+    <path
+      d="M0 7 V12"
+      stroke={MAP.ink}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+    />
+  </g>
+);
+
+export const CargoJourney = ({
+  word = 'cargo',
+  detailed = false,
+  className = '',
+}: CargoJourneyProps) => (
+  <svg
+    viewBox="0 0 610 240"
+    className={['block w-full', className].join(' ')}
+    role="img"
+    aria-label={`A suitcase labelled ${word} travels from an island across a map through language, old meaning, and home checkpoints to English`}
+  >
+    <title>A suitcase’s route to English</title>
+
+    <rect width={610} height={240} fill={MAP.water} />
+
+    <path
+      d="M300 40 q10 -6 20 0 t20 0"
+      fill="none"
+      stroke={MAP.waterLine}
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
+    <path
+      d="M388 210 q10 -6 20 0 t20 0"
+      fill="none"
+      stroke={MAP.waterLine}
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
+    <path
+      d="M32 118 q10 -6 20 0 t20 0"
+      fill="none"
+      stroke={MAP.waterLine}
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
+
+    <path
+      d="M0 145 C28 134 58 140 78 156 C98 172 122 164 146 180 C166 194 162 218 146 240 L0 240 Z"
+      fill={MAP.land}
+      stroke={MAP.landEdge}
+      strokeWidth={2}
+    />
+    <path
+      d="M132 124 C160 110 194 120 216 110 C242 98 270 106 296 116 C322 126 344 118 370 132 C396 146 408 172 390 194 C372 214 338 204 308 210 C278 216 250 200 220 208 C190 216 160 202 150 182 C140 162 116 138 132 124 Z"
+      fill={MAP.landAlt}
+      stroke={MAP.landEdge}
+      strokeWidth={2}
+    />
+    <path
+      d="M468 128 C496 108 530 112 558 122 C590 134 610 150 610 180 L610 240 L478 240 C456 218 452 190 462 166 C468 152 460 140 468 128 Z"
+      fill={MAP.land}
+      stroke={MAP.landEdge}
+      strokeWidth={2}
+    />
+    <path
+      d="M34 44 C48 34 74 36 86 48 C98 60 90 78 72 82 C54 86 36 74 30 60 C26 52 28 48 34 44 Z"
+      fill={MAP.landAlt}
+      stroke={MAP.landEdge}
+      strokeWidth={2}
+    />
+
+    <Tree x={52} y={56} scale={0.8} />
+    <Tree x={68} y={64} scale={0.65} />
+    <Tree x={255} y={194} scale={0.8} />
+    <Tree x={580} y={200} scale={0.8} />
+
+    <circle
+      cx={80}
+      cy={190}
+      r={38}
+      fill="none"
+      stroke={MAP.landEdge}
+      strokeWidth={2}
+      strokeDasharray="3 7"
+      opacity={0.55}
+    />
+
+    <path
+      d={ROUTE_PATH}
+      fill="none"
+      stroke={MAP.white}
+      strokeWidth={8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity={0.9}
+    />
+    <path
+      d={ROUTE_PATH}
+      fill="none"
+      stroke={MAP.coral}
+      strokeWidth={3.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeDasharray="3 8"
+    />
+
+    {CHECKPOINTS.map((checkpoint) => (
+      <path
+        key={`line-${checkpoint.label}`}
+        d={`M${checkpoint.x} ${checkpoint.badgeY + 20} V${checkpoint.y}`}
+        fill="none"
+        stroke={checkpoint.color}
+        strokeWidth={2}
+        strokeDasharray="2 5"
+        opacity={0.4}
+      />
+    ))}
+
+    <g className="cargo-route">
+      <ellipse cx={80} cy={228} rx={44} ry={5} fill={MAP.ink} opacity={0.12} />
+      <path
+        d="M62 162 C62 150 98 150 98 162"
+        fill="none"
+        stroke={MAP.ink}
+        strokeWidth={3.5}
+        strokeLinecap="round"
+      />
+      <rect
+        x={25}
+        y={162}
+        width={110}
+        height={56}
+        rx={10}
+        fill={MAP.suitcase}
+        stroke={MAP.ink}
+        strokeWidth={2.5}
+      />
+      <rect x={30} y={180} width={100} height={24} rx={5} fill={MAP.cream} />
+      <text
+        x={80}
+        y={196}
+        textAnchor="middle"
+        fontSize={word.length > 10 ? 13 : 15}
+        fontWeight={700}
+        fontFamily="inherit"
+        fill={MAP.ink}
+      >
+        {word}
+      </text>
+      <rect
+        x={94}
+        y={162}
+        width={34}
+        height={18}
+        rx={6}
+        fill={MAP.white}
+        stroke={MAP.coral}
+        strokeWidth={2}
+      />
+      {CARGO_VALUES.map((value, index) => (
+        <text
+          key={value}
+          x={111}
+          y={175}
+          textAnchor="middle"
+          fontSize={14}
+          fontWeight={700}
+          fontFamily="inherit"
+          fill={MAP.ink}
+          className={`cargo-value-${index}`}
+        >
+          {value}
+        </text>
+      ))}
+      <circle cx={40} cy={210} r={5} fill={MAP.green} />
+      <circle cx={46} cy={220} r={5} fill={MAP.ink} />
+      <circle cx={114} cy={220} r={5} fill={MAP.ink} />
+    </g>
+
+    {CHECKPOINTS.map((checkpoint, index) => (
+      <g key={checkpoint.label}>
+        <circle
+          cx={checkpoint.x}
+          cy={checkpoint.badgeY}
+          r={26}
+          strokeWidth={2.5}
+          fill="none"
+          stroke={checkpoint.color}
+          className="cargo-ping"
+          style={{ animationDelay: `${index * 1.76}s` }}
+        />
+        <circle
+          cx={checkpoint.x}
+          cy={checkpoint.badgeY}
+          r={20}
+          fill={MAP.white}
+          stroke={checkpoint.color}
+          strokeWidth={2.5}
+        />
+        <g transform={`translate(${checkpoint.x} ${checkpoint.badgeY})`}>
+          <CheckpointIcon
+            kind={checkpoint.icon}
+            color={checkpoint.color}
+            soft={checkpoint.soft}
+          />
+        </g>
+        <text
+          x={checkpoint.x}
+          y={checkpoint.badgeY - 28}
+          textAnchor="middle"
+          fontSize={16}
+          fontWeight={700}
+          fontFamily="inherit"
+          letterSpacing={0.6}
+          fill={MAP.ink}
+          stroke={MAP.white}
+          strokeWidth={4}
+          strokeLinejoin="round"
+          paintOrder="stroke"
+        >
+          {checkpoint.label}
+        </text>
+        {detailed ? (
+          <text
+            x={checkpoint.x}
+            y={checkpoint.badgeY - 46}
+            textAnchor="middle"
+            fontSize={17}
+            fontWeight={700}
+            fontFamily="inherit"
+            fill={MAP.ink}
+            stroke={MAP.white}
+            strokeWidth={4}
+            strokeLinejoin="round"
+            paintOrder="stroke"
+          >
+            {checkpoint.value}
+          </text>
+        ) : null}
+      </g>
+    ))}
+
+    <g>
+      <circle
+        cx={545}
+        cy={100}
+        r={30}
+        fill="none"
+        stroke={MAP.green}
+        strokeWidth={2.5}
+        className="cargo-arrive"
+      />
+      <path
+        d="M545 78 C530 96 524 106 545 122 C566 106 560 96 545 78 Z"
+        fill={MAP.coral}
+        stroke={MAP.ink}
+        strokeWidth={2.5}
+        strokeLinejoin="round"
+      />
+      <circle cx={545} cy={96} r={8} fill={MAP.white} />
+      <path
+        d="M540 96 L544 100 L551 92"
+        fill="none"
+        stroke={MAP.green}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <text
+        x={545}
+        y={64}
+        textAnchor="middle"
+        fontSize={18}
+        fontWeight={700}
+        fontFamily="inherit"
+        fill={MAP.ink}
+        stroke={MAP.white}
+        strokeWidth={4}
+        strokeLinejoin="round"
+        paintOrder="stroke"
+      >
+        English
+      </text>
+    </g>
+  </svg>
+);
