@@ -23,8 +23,9 @@
   --color-rd-dark-muted: #818384;
   --color-rd-dark-faint: #a6a6a6;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
 }
 
 @layer base {
@@ -56,5 +57,198 @@
   a:focus-visible {
     outline: 2px solid var(--color-rd-orange);
     outline-offset: 2px;
+  }
+}
+
+@keyframes cargo-route {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  4% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  8% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  24% {
+    opacity: 1;
+    transform: translate(120px, -40px);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(120px, -40px);
+  }
+  46% {
+    opacity: 1;
+    transform: translate(250px, -20px);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(250px, -20px);
+  }
+  68% {
+    opacity: 1;
+    transform: translate(370px, -70px);
+  }
+  74% {
+    opacity: 1;
+    transform: translate(370px, -70px);
+  }
+  90% {
+    opacity: 1;
+    transform: translate(465px, -40px);
+  }
+  96% {
+    opacity: 1;
+    transform: translate(465px, -40px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(465px, -40px);
+  }
+}
+
+.cargo-route {
+  opacity: 0;
+  animation: cargo-route 8s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+@keyframes cargo-ping {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.4;
+  }
+  36%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cargo-ping {
+  opacity: 0;
+  animation: cargo-ping 8s ease-out infinite;
+}
+
+@keyframes cargo-arrive {
+  0%,
+  84% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 0.55;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cargo-arrive {
+  opacity: 0;
+  animation: cargo-arrive 8s ease-out infinite;
+}
+
+@keyframes cargo-value-0 {
+  0%,
+  27.9% {
+    opacity: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cargo-value-1 {
+  0%,
+  27.9% {
+    opacity: 0;
+  }
+  28%,
+  49.9% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cargo-value-2 {
+  0%,
+  49.9% {
+    opacity: 0;
+  }
+  50%,
+  71.9% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cargo-value-3 {
+  0%,
+  71.9% {
+    opacity: 0;
+  }
+  72%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.cargo-value-0 {
+  opacity: 0;
+  animation: cargo-value-0 8s linear infinite;
+}
+
+.cargo-value-1 {
+  opacity: 0;
+  animation: cargo-value-1 8s linear infinite;
+}
+
+.cargo-value-2 {
+  opacity: 0;
+  animation: cargo-value-2 8s linear infinite;
+}
+
+.cargo-value-3 {
+  opacity: 0;
+  animation: cargo-value-3 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cargo-route {
+    opacity: 1;
+    animation: none;
+  }
+
+  .cargo-ping {
+    animation: none;
+  }
+
+  .cargo-arrive {
+    animation: none;
+  }
+
+  .cargo-value-0 {
+    opacity: 1;
+    animation: none;
+  }
+
+  .cargo-value-1,
+  .cargo-value-2,
+  .cargo-value-3 {
+    opacity: 0;
+    animation: none;
   }
 }

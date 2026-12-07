@@ -1,53 +1,42 @@
 # Mother Tongue
 
-A daily word-courier game for Reddit, built with Devvit Web.
+A daily word game for Reddit, built with Devvit Web.
 
-Three borrowed words arrive each day. You carry each one home across three
-customs checkpoints:
+## How to play
 
-1. **Origin** — which language did English borrow it from?
-2. **Meaning** — what did it literally mean before it became modern English?
-3. **Home** — which country sits at the heart of the word’s route?
+Three borrowed words. Guess each one’s route back to English: source language,
+old meaning, home country.
 
-Every correct checkpoint grows your **cargo**. Every wrong one shrinks it,
-reveals the route, and still teaches the community where the word came from.
-After each word you make the decision that matters:
+- **Cargo is your score.** Correct answers multiply it, wrong answers shrink
+  it, and it never drops below 25.
+- **Bank or carry.** After words 1 and 2, bank to keep your cargo or carry it
+  into the next word for a bigger finish.
+- **Word 3 is the boss.** Bigger swings, no bank. Sunday is the grand boss.
+- **The atlas is shared.** Every home guess fills a thread, right or wrong. The
+  daily target country pays +25%.
 
-- **Bank** — lock the cargo into your daily total and reset to 100.
-- **Carry** — risk the whole pool on the next word.
+Normal scoring is ×1.5 for a correct checkpoint and ×0.7 for a wrong one. A
+run is three words, nine guesses, about a minute.
 
-The third word is the **boss**: bigger cargo swings, and no bank button. The
-daily leaderboard ranks total cargo, not correct answers.
+## Why it works
 
-Every word’s “home” adds a language thread to a **shared community atlas**. The
-atlas is persistent: it survives across days and posts, and every country fills
-at its own pace. India has four language threads, China three, Japan one. A
-country with many languages only fills part of the way after one discovery.
+- One puzzle a day, the same for everyone in the subreddit.
+- One real decision per run: bank the cargo or carry it.
+- The shared atlas and daily leaderboard give people a reason to come back.
+- 63 words, 34 countries, and 47 language threads, with no content pipeline
+  required.
 
-## The daily target
+## Try it (judge quick start)
 
-Each day one unfinished country from the day’s words becomes the **community
-target**, preferring a country that is one thread away from completion. Correct
-home answers there earn **+25% of your cargo**. If the subreddit fills the
-target’s threads before midnight, everyone earns a rare stamp. Multilingual
-countries still take several discoveries to complete, so India and China become
-multi-day community projects.
+```bash
+npm install
+npm run dev        # playtest on the development subreddit
+```
 
-## Why it fits the Daily Games brief
-
-- **Daily loop** — three words, nine checkpoints, two bank/carry decisions, one
-  boss, one streak.
-- **Delightful tension** — the cargo meter makes every checkpoint matter; the
-  bank/carry decision is the hook.
-- **Reddit-y** — the atlas is owned by the subreddit, discovered by its members,
-  with usernames in the recent-discoveries feed, a daily cargo leaderboard, and a
-  shared target country.
-- **Daily content** — the puzzle is deterministic from the UTC date, so every
-  player in the community gets the same route without a content pipeline.
-- **Bite-sized** — a full run takes about a minute; the word card is readable at
-  feed width.
-- **Replayable** — the content bank is 64 words across 34 countries and 47
-  language threads, with a deterministic option generator that is ready to grow.
+Open the daily post and tap **Play today’s 3 words**. The first-run rules sheet
+can be reopened from the header. Try both **Bank** and **Carry** paths on
+separate days or after the reset menu action. Finish all three words to see the
+cargo result, daily leaderboard, route review, and atlas progress.
 
 ## How the game works
 
@@ -61,9 +50,13 @@ multi-day community projects.
 - `src/server/routes/api.ts` — init / guess / decide / finish / atlas / teaser.
 - `src/client/game.tsx` — the expanded courier run.
 - `src/client/splash.tsx` — the inline feed card.
+- `src/client/components/CargoJourney.tsx` — the animated map: a suitcase
+  travels from an island through three checkpoints to English.
+- `src/client/components/HowToPlay.tsx` — first-run visual rules sheet.
 - `src/client/components/WordCard.tsx` — the 3-checkpoint word card.
 - `src/client/components/BankCarryCard.tsx` — the bank/carry decision.
-- `src/client/components/Atlas.tsx` — the persistent atlas, target, and progress.
+- `src/client/components/CommunityTarget.tsx` — the shared daily target panel.
+- `src/client/components/Atlas.tsx` — the persistent atlas and progress.
 - `src/client/components/Results.tsx` — cargo total, target result, review,
   leaderboard.
 
@@ -78,9 +71,9 @@ multi-day community projects.
 ### Atlas model
 
 Each country has one or more **language threads**. A thread is a country-language
-pair (for example `in-sanskrit` or `in-hindi`). Reaching a word’s home writes
-that thread into the community atlas hash. The atlas is idempotent: the same
-thread never counts twice.
+pair (for example `in-sanskrit` or `in-hindi`). A home guess writes that thread
+into the community atlas hash, whether the guess was right or wrong. The atlas is
+idempotent: the same thread never counts twice.
 
 This is why India can sit at 2/4 while Japan is 1/1. It also means the atlas
 grows every day, even when a player misses the home checkpoint — the community

@@ -22,10 +22,13 @@ export const BankCarryCard = ({
   onCarry,
 }: BankCarryCardProps) => {
   const nextWordNumber = wordIndex + 2;
+  const nextWordName = nextIsBoss
+    ? nextIsGrandBoss
+      ? 'the grand-boss word'
+      : 'the boss word'
+    : `word ${nextWordNumber}`;
   const nextMultipliers = getCargoMultipliers(nextIsBoss, nextIsGrandBoss);
-  const risk = `+${Math.round((nextMultipliers.gain - 1) * 100)}% / -${Math.round(
-    (1 - nextMultipliers.loss) * 100
-  )}%`;
+  const bankTotal = banked + cargo;
 
   return (
     <div className="rounded-xl border border-rd-border bg-rd-card p-4 dark:border-rd-dark-border dark:bg-rd-dark-card">
@@ -44,9 +47,8 @@ export const BankCarryCard = ({
           cargo
         </span>
       </p>
-      <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
-        Bank it, or carry it into word {nextWordNumber}
-        {nextIsBoss ? ' — the boss' : ''}.
+      <p className="mt-1 text-xs leading-relaxed text-rd-muted dark:text-rd-dark-muted">
+        Take it into {nextWordName}, or bank it now.
       </p>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -54,32 +56,50 @@ export const BankCarryCard = ({
           type="button"
           onClick={onBank}
           disabled={busy}
-          className="rounded-full bg-rd-orange px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rd-orange-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-rd-orange px-4 py-2.5 text-left text-sm font-semibold text-white transition-colors hover:bg-rd-orange-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Bank {formatCargo(cargo)}
+          <span className="block">Bank {formatCargo(cargo)}</span>
+          <span className="mt-0.5 block text-[11px] font-normal text-white/85">
+            Safe · next word starts at 100
+          </span>
         </button>
         <button
           type="button"
           onClick={onCarry}
           disabled={busy}
-          className="rounded-full border border-rd-border px-4 py-2.5 text-sm font-semibold text-rd-text transition-colors hover:bg-rd-subtle disabled:cursor-not-allowed disabled:opacity-50 dark:border-rd-dark-border dark:text-rd-dark-text dark:hover:bg-rd-dark-subtle"
+          className="rounded-xl border border-rd-border px-4 py-2.5 text-left text-sm font-semibold text-rd-text transition-colors hover:bg-rd-subtle disabled:cursor-not-allowed disabled:opacity-50 dark:border-rd-dark-border dark:text-rd-dark-text dark:hover:bg-rd-dark-subtle"
         >
-          Carry {formatCargo(cargo)}
+          <span className="block">Carry {formatCargo(cargo)}</span>
+          <span className="mt-0.5 block text-[11px] font-normal text-rd-muted dark:text-rd-dark-muted">
+            Risk it for more
+          </span>
         </button>
       </div>
 
-      <div className="mt-3 flex items-center justify-between rounded-lg bg-rd-subtle px-3 py-2 text-xs dark:bg-rd-dark-subtle">
-        <span className="text-rd-muted dark:text-rd-dark-muted">
-          Next word risk
-        </span>
-        <span className="font-semibold tabular-nums text-rd-text dark:text-rd-dark-text">
-          {risk}
-        </span>
+      <div className="mt-3 space-y-1.5 rounded-lg bg-rd-subtle px-3 py-2 text-xs dark:bg-rd-dark-subtle">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-rd-muted dark:text-rd-dark-muted">
+            Secured total if you bank
+          </span>
+          <span className="font-semibold tabular-nums text-rd-text dark:text-rd-dark-text">
+            {formatCargo(bankTotal)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-rd-muted dark:text-rd-dark-muted">
+            Next word, per checkpoint
+          </span>
+          <span className="font-semibold tabular-nums text-rd-text dark:text-rd-dark-text">
+            correct ×{nextMultipliers.gain} · wrong ×{nextMultipliers.loss}
+          </span>
+        </div>
       </div>
 
       <p className="mt-2 text-[11px] leading-relaxed text-rd-muted dark:text-rd-dark-muted">
-        Bank locks the cargo into your daily total and resets to 100. Carry
-        keeps it at risk. Banked cargo cannot be touched.
+        Bank keeps it safe. Carry risks it. Final score is banked + carried.
+        {nextIsBoss
+          ? ` The ${nextIsGrandBoss ? 'grand-boss' : 'boss'} word has no bank.`
+          : ''}
       </p>
     </div>
   );

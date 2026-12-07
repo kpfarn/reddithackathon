@@ -5,6 +5,9 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, requestExpandedMode } from '@devvit/web/client';
 import type { ErrorResponse, TeaserResponse } from '../shared/api';
+import { getAtlasPercent, getTargetPercent } from '../shared/game';
+import { CargoJourney } from './components/CargoJourney';
+import { ProgressBar } from './components/ProgressBar';
 
 const Splash = () => {
   const [teaser, setTeaser] = useState<TeaserResponse | null>(null);
@@ -24,24 +27,16 @@ const Splash = () => {
     };
   }, []);
 
-  const targetPercent = teaser
-    ? teaser.target.total === 0
-      ? 0
-      : Math.round(
-          (teaser.target.discovered / teaser.target.total) * 100
-        )
-    : 0;
-  const atlasPercent = teaser
-    ? teaser.atlas.total === 0
-      ? 0
-      : Math.round((teaser.atlas.discovered / teaser.atlas.total) * 100)
-    : 0;
+  const targetPercent = teaser ? getTargetPercent(teaser.target) : 0;
+  const atlasPercent = teaser ? getAtlasPercent(teaser.atlas) : 0;
 
   return (
     <div className="min-h-[248px] bg-rd-bg p-4 text-rd-text dark:bg-rd-dark-bg dark:text-rd-dark-text">
       <div className="flex items-center justify-between text-xs text-rd-muted dark:text-rd-dark-muted">
         <span className="font-semibold">
-          {context.subredditName ? `r/${context.subredditName}` : 'Mother Tongue'}
+          {context.subredditName
+            ? `r/${context.subredditName}`
+            : 'Mother Tongue'}
         </span>
         <span>{teaser ? `#${teaser.puzzleNumber}` : '—'}</span>
       </div>
@@ -50,28 +45,30 @@ const Splash = () => {
         <div>
           <h1 className="text-xl font-bold">Mother Tongue</h1>
           <p className="mt-1 text-sm text-rd-muted dark:text-rd-dark-muted">
-            Carry three borrowed words home. Bank the cargo or risk it on the
-            boss.
+            Guess the route. Keep the cargo.
           </p>
         </div>
         {teaser && teaser.streak.count > 0 ? (
           <span className="shrink-0 text-xs font-semibold text-rd-muted dark:text-rd-dark-muted">
-            {teaser.streak.count} day streak
+            {teaser.streak.count}-day streak
           </span>
         ) : null}
       </div>
 
-      <div className="mt-3 rounded-lg border border-rd-border bg-rd-subtle p-3 dark:border-rd-dark-border dark:bg-rd-dark-subtle">
-        <p className="text-xs font-semibold text-rd-muted dark:text-rd-dark-muted">
+      <div className="mt-2 flex items-baseline justify-between gap-2">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-rd-muted dark:text-rd-dark-muted">
           Today’s first word
         </p>
-        <p className="mt-1 text-2xl font-bold">
+        <p className="text-base font-bold text-rd-text dark:text-rd-dark-text">
           {teaser?.word ?? '· · ·'}
         </p>
-        <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
-          3 words · 3 checkpoints each · about a minute
-        </p>
       </div>
+      <div className="mt-1 overflow-hidden rounded-xl">
+        <CargoJourney word={teaser?.word ?? 'word'} />
+      </div>
+      <p className="mt-1.5 text-center text-[11px] text-rd-muted dark:text-rd-dark-muted">
+        3 words · 9 guesses · about a minute
+      </p>
 
       {teaser ? (
         <div className="mt-3">
@@ -85,12 +82,11 @@ const Splash = () => {
                 : `${teaser.target.discovered}/${teaser.target.total}`}
             </span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-rd-border dark:bg-rd-dark-border">
-            <div
-              className="h-full rounded-full bg-rd-orange"
-              style={{ width: `${targetPercent}%` }}
-            />
-          </div>
+          <ProgressBar
+            className="mt-1"
+            percent={targetPercent}
+            label={`${teaser.target.name} community target progress`}
+          />
         </div>
       ) : null}
 
@@ -103,12 +99,11 @@ const Splash = () => {
             {teaser ? `${teaser.atlas.discovered}/${teaser.atlas.total}` : '—'}
           </span>
         </div>
-        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-rd-border dark:bg-rd-dark-border">
-          <div
-            className="h-full rounded-full bg-rd-orange"
-            style={{ width: `${atlasPercent}%` }}
-          />
-        </div>
+        <ProgressBar
+          className="mt-1"
+          percent={atlasPercent}
+          label="Community atlas thread discovery"
+        />
       </div>
 
       <button
@@ -116,10 +111,10 @@ const Splash = () => {
         onClick={(event) => requestExpandedMode(event.nativeEvent, 'game')}
         className="mt-4 w-full rounded-full bg-rd-orange px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rd-orange-hover"
       >
-        Play today’s run
+        Play today’s 3 words
       </button>
       <p className="mt-2 text-center text-[11px] text-rd-muted dark:text-rd-dark-muted">
-        The atlas is shared by this community.
+        Misses still reveal the route.
       </p>
     </div>
   );

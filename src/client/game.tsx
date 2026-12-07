@@ -1,7 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
 import './index.css';
 
-import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  StrictMode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, showShareSheet, showToast } from '@devvit/web/client';
 import type {
@@ -16,9 +23,12 @@ import type {
 import { STEP_ORDER, formatCargo, getIsGrandBoss } from '../shared/game';
 import { Atlas } from './components/Atlas';
 import { BankCarryCard } from './components/BankCarryCard';
+import { CommunityTarget } from './components/CommunityTarget';
+import { HowToPlay } from './components/HowToPlay';
 import { Results } from './components/Results';
 import { WordCard } from './components/WordCard';
 import { useGame } from './hooks/useGame';
+import { hasSeenHowToPlay, markHowToPlaySeen } from './howToPlay';
 
 type ActiveStep = {
   word: DailyWord;
@@ -91,40 +101,6 @@ const ErrorCard = ({
   </div>
 );
 
-const TargetBanner = ({ data }: { data: InitResponse }) => {
-  const target = data.target;
-  const percent =
-    target.total === 0
-      ? 0
-      : Math.round((target.discovered / target.total) * 100);
-
-  return (
-    <div className="rounded-lg border border-rd-border p-3 dark:border-rd-dark-border">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-rd-text dark:text-rd-dark-text">
-          Community target: {target.flag} {target.name}
-        </span>
-        <span className="font-semibold tabular-nums text-rd-orange">
-          {target.completed
-            ? 'Filled'
-            : `${target.discovered}/${target.total}`}
-        </span>
-      </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-rd-border dark:bg-rd-dark-border">
-        <div
-          className="h-full rounded-full bg-rd-orange"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      <p className="mt-1.5 text-xs text-rd-muted dark:text-rd-dark-muted">
-        {target.completed
-          ? 'The community filled this country.'
-          : `Correct home answers here earn +${target.bonusPercent}% of your cargo.`}
-      </p>
-    </div>
-  );
-};
-
 const GameApp = () => {
   const {
     data,
@@ -142,6 +118,7 @@ const GameApp = () => {
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [result, setResult] = useState<FinishResponse | null>(null);
   const [atlasOpen, setAtlasOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(() => !hasSeenHowToPlay());
   const requestedFinish = useRef(false);
 
   const active = useMemo(() => (data ? findActiveStep(data) : null), [data]);
@@ -210,6 +187,11 @@ const GameApp = () => {
     setAtlasOpen(true);
     void refreshAtlas();
   };
+
+  const closeHelp = useCallback(() => {
+    markHowToPlaySeen();
+    setHelpOpen(false);
+  }, []);
 
   const handleShare = async () => {
     if (!result) return;
@@ -281,18 +263,29 @@ const GameApp = () => {
           </div>
           <div className="mt-1 flex items-center justify-between gap-2">
             <h1 className="text-xl font-bold">Mother Tongue</h1>
-            <button
-              type="button"
-              onClick={openAtlas}
-              className="text-xs font-semibold text-rd-blue hover:underline"
-            >
-              Atlas {data.atlas.discovered}/{data.atlas.total}
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setHelpOpen(true)}
+                className="text-xs font-semibold text-rd-blue hover:underline"
+              >
+                How to play
+              </button>
+              <button
+                type="button"
+                onClick={openAtlas}
+                className="text-xs font-semibold text-rd-blue hover:underline"
+              >
+                Atlas {data.atlas.discovered}/{data.atlas.total}
+              </button>
+            </div>
           </div>
           <div className="mt-2 grid grid-cols-3 divide-x divide-rd-border border-y border-rd-border py-1.5 text-center text-xs dark:divide-rd-dark-border dark:border-rd-dark-border">
             <div>
               <p className="text-rd-muted dark:text-rd-dark-muted">Cargo</p>
-              <p className="font-bold tabular-nums">{formatCargo(displayCargo)}</p>
+              <p className="font-bold tabular-nums">
+                {formatCargo(displayCargo)}
+              </p>
             </div>
             <div>
               <p className="text-rd-muted dark:text-rd-dark-muted">Banked</p>
@@ -311,7 +304,7 @@ const GameApp = () => {
           </div>
         </header>
 
-        {result ? null : <TargetBanner data={data} />}
+        {result ? null : <CommunityTarget target={data.target} />}
 
         {notice ? (
           <button
@@ -381,9 +374,7 @@ const GameApp = () => {
             <p className="text-xs text-rd-muted dark:text-rd-dark-muted">
               Route complete
             </p>
-            <h2 className="mt-1 text-lg font-bold">
-              All three words are in.
-            </h2>
+            <h2 className="mt-1 text-lg font-bold">All three words are in.</h2>
             <button
               type="button"
               onClick={() => void handleFinish()}
@@ -398,6 +389,8 @@ const GameApp = () => {
           A daily word game for {community}.
         </footer>
       </div>
+
+      {helpOpen ? <HowToPlay onClose={closeHelp} /> : null}
 
       {atlasOpen ? (
         <div

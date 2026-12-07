@@ -6,6 +6,8 @@ import type {
   CountryThread,
 } from '../../shared/api';
 import { getAtlasPercent, getCountryPercent } from '../../shared/game';
+import { CommunityTarget } from './CommunityTarget';
+import { ProgressBar } from './ProgressBar';
 
 type AtlasProps = {
   countries: CountryProgress[];
@@ -67,15 +69,12 @@ const CountryRow = ({ country }: { country: CountryProgress }) => {
       </div>
       <div className="mt-1.5 flex items-center gap-2">
         <ThreadDots threads={country.threads} />
-        <div className="h-1 flex-1 overflow-hidden rounded-full bg-rd-border dark:bg-rd-dark-border">
-          <div
-            className={[
-              'h-full rounded-full',
-              full ? 'bg-rd-green' : 'bg-rd-orange',
-            ].join(' ')}
-            style={{ width: `${percent}%` }}
-          />
-        </div>
+        <ProgressBar
+          className="flex-1"
+          percent={percent}
+          label={`${country.name} language threads`}
+          green={full}
+        />
       </div>
     </div>
   );
@@ -93,10 +92,10 @@ export const AtlasProgress = ({ atlas }: { atlas: AtlasSummary }) => {
           {atlas.discovered}/{atlas.total} threads
         </span>
       </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-rd-border dark:bg-rd-dark-border">
-        <div
-          className="h-full rounded-full bg-rd-orange"
-          style={{ width: `${percent}%` }}
+      <div className="mt-1">
+        <ProgressBar
+          percent={percent}
+          label="Community atlas thread discovery"
         />
       </div>
     </div>
@@ -111,11 +110,6 @@ export const Atlas = ({
   onClose,
   showHeader = true,
 }: AtlasProps) => {
-  const targetPercent =
-    target.total === 0
-      ? 0
-      : Math.round((target.discovered / target.total) * 100);
-
   return (
     <div className="rounded-xl border border-rd-border bg-rd-card p-4 dark:border-rd-dark-border dark:bg-rd-dark-card">
       {showHeader ? (
@@ -125,8 +119,8 @@ export const Atlas = ({
               Community atlas
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-rd-muted dark:text-rd-dark-muted">
-              Each word’s home fills a language thread. Countries with more
-              languages need more discoveries to fill.
+              Every home guess lights a thread, right or wrong. More languages
+              means more discoveries.
             </p>
           </div>
           {onClose ? (
@@ -145,28 +139,8 @@ export const Atlas = ({
         <AtlasProgress atlas={atlas} />
       </div>
 
-      <div className="mt-3 rounded-lg border border-rd-border p-3 dark:border-rd-dark-border">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-rd-text dark:text-rd-dark-text">
-            Target: {target.flag} {target.name}
-          </span>
-          <span className="font-semibold tabular-nums text-rd-orange">
-            {target.completed
-              ? 'Filled'
-              : `${target.discovered}/${target.total}`}
-          </span>
-        </div>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-rd-border dark:bg-rd-dark-border">
-          <div
-            className="h-full rounded-full bg-rd-orange"
-            style={{ width: `${targetPercent}%` }}
-          />
-        </div>
-        <p className="mt-1.5 text-xs text-rd-muted dark:text-rd-dark-muted">
-          {target.completed
-            ? 'The community filled this country.'
-            : `Correct home answers here earn +${target.bonusPercent}% of your cargo.`}
-        </p>
+      <div className="mt-3">
+        <CommunityTarget target={target} title="Target" />
       </div>
 
       <div className="mt-4 space-y-3">
@@ -201,7 +175,7 @@ export const Atlas = ({
         </div>
         {atlas.recent.length === 0 ? (
           <p className="mt-2 text-xs text-rd-muted dark:text-rd-dark-muted">
-            No threads yet. Trace the first word home.
+            No threads yet. Guess a home country to start the atlas.
           </p>
         ) : (
           <ul className="mt-2 space-y-1.5">

@@ -8,6 +8,7 @@ import {
 } from './content';
 import type {
   AtlasSummary,
+  AtlasTarget,
   CountryProgress,
   DailyWord,
   DayProgress,
@@ -318,6 +319,11 @@ export const getAtlasPercent = (atlas: AtlasSummary): number => {
 export const getCountryPercent = (country: CountryProgress): number => {
   if (country.total === 0) return 0;
   return Math.round((country.discovered / country.total) * 100);
+};
+
+export const getTargetPercent = (target: AtlasTarget): number => {
+  if (target.total === 0) return 0;
+  return Math.round((target.discovered / target.total) * 100);
 };
 
 export const TOTAL_ATLAS_THREADS = TOTAL_THREADS;

@@ -3,6 +3,7 @@ import { navigateTo } from '@devvit/web/client';
 import type { FinishResponse } from '../../shared/api';
 import { STEP_ORDER, formatCargo, getAtlasPercent } from '../../shared/game';
 import { AtlasProgress } from './Atlas';
+import { CommunityTarget } from './CommunityTarget';
 
 type ResultsProps = {
   result: FinishResponse;
@@ -30,38 +31,6 @@ const NextPuzzleCountdown = () => {
     <span className="tabular-nums">
       {hours}h {minutes}m
     </span>
-  );
-};
-
-const TargetRow = ({ result }: { result: FinishResponse }) => {
-  const target = result.target;
-  const percent =
-    target.total === 0
-      ? 0
-      : Math.round((target.discovered / target.total) * 100);
-
-  return (
-    <div className="rounded-lg border border-rd-border p-3 dark:border-rd-dark-border">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-rd-text dark:text-rd-dark-text">
-          Target: {target.flag} {target.name}
-        </span>
-        <span className="font-semibold tabular-nums text-rd-orange">
-          {target.completed ? 'Filled' : `${target.discovered}/${target.total}`}
-        </span>
-      </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-rd-border dark:bg-rd-dark-border">
-        <div
-          className="h-full rounded-full bg-rd-orange"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      <p className="mt-1.5 text-xs text-rd-muted dark:text-rd-dark-muted">
-        {target.completed
-          ? 'The community filled this country.'
-          : `Correct home answers here earn +${target.bonusPercent}% of your cargo.`}
-      </p>
-    </div>
   );
 };
 
@@ -93,26 +62,27 @@ export const Results = ({
           <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
             {result.correctSteps}/9 checkpoints correct
           </p>
+          <p className="mt-0.5 text-[11px] text-rd-muted dark:text-rd-dark-muted">
+            The leaderboard ranks cargo, not checkpoints.
+          </p>
         </div>
         <div className="text-right text-xs text-rd-muted dark:text-rd-dark-muted">
           <p className="font-semibold text-rd-text dark:text-rd-dark-text">
-            {result.rank ? `#${result.rank} today` : 'Top 100+'}
+            {result.rank ? `Rank #${result.rank} today` : 'Rank: top 100+'}
           </p>
-          <p className="mt-0.5">
-            {result.streak.count} day streak
-          </p>
+          <p className="mt-0.5">{result.streak.count}-day streak</p>
         </div>
       </div>
 
       <div className="mt-3">
-        <TargetRow result={result} />
+        <CommunityTarget target={result.target} title="Target" />
       </div>
 
       <div className="mt-3 rounded-lg border border-rd-border p-3 dark:border-rd-dark-border">
         <AtlasProgress atlas={result.atlas} />
         <p className="mt-2 text-xs text-rd-muted dark:text-rd-dark-muted">
           {exploredThreads} language thread
-          {exploredThreads === 1 ? '' : 's'} explored today ·{' '}
+          {exploredThreads === 1 ? '' : 's'} traced this run ·{' '}
           {result.stats.players} players · {result.stats.solves} correct steps
         </p>
         <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">

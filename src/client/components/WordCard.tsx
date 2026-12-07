@@ -5,7 +5,13 @@ import type {
   GuessStep,
   WordProgress,
 } from '../../shared/api';
-import { formatCargo } from '../../shared/game';
+import {
+  CARGO_FLOOR,
+  STEP_ORDER,
+  TARGET_BONUS_PERCENT,
+  formatCargo,
+  getCargoMultipliers,
+} from '../../shared/game';
 
 type WordCardProps = {
   word: DailyWord;
@@ -24,16 +30,14 @@ type WordCardProps = {
   onNext: () => void;
 };
 
-const STEP_TITLES: Record<GuessStep, string> = {
-  origin: 'Which language did English borrow it from?',
-  meaning: 'What did it literally mean?',
-  country: 'Where does this word call home?',
-};
-
-const STEP_HINTS: Record<GuessStep, string> = {
-  origin: 'One of these is the source language.',
-  meaning: 'The older sense, before the modern one.',
-  country: 'Pick the country at the heart of its route.',
+const getStepTitle = (step: GuessStep, word: string): string => {
+  if (step === 'origin') {
+    return `Which language did English borrow “${word}” from?`;
+  }
+  if (step === 'meaning') {
+    return `What did “${word}” literally mean before modern English?`;
+  }
+  return `Which country is at the heart of the route for “${word}”?`;
 };
 
 const OptionButton = ({
@@ -107,10 +111,11 @@ export const WordCard = ({
 
   const delta = feedback?.delta ?? 0;
   const targetBonus = feedback?.targetBonus ?? 0;
+  const multipliers = getCargoMultipliers(isBoss, isGrandBoss);
   const routeSteps = [
-    { key: 'origin' as const, label: 'from' },
-    { key: 'meaning' as const, label: 'means' },
-    { key: 'country' as const, label: 'home' },
+    { key: 'origin' as const, label: 'Borrowed from' },
+    { key: 'meaning' as const, label: 'Meant' },
+    { key: 'country' as const, label: 'Home' },
   ];
 
   return (
@@ -184,9 +189,7 @@ export const WordCard = ({
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span
-              className={
-                feedback.correct ? 'text-rd-green' : 'text-rd-red'
-              }
+              className={feedback.correct ? 'text-rd-green' : 'text-rd-red'}
             >
               {delta > 0 ? '+' : ''}
               {formatCargo(delta)} cargo
@@ -198,7 +201,7 @@ export const WordCard = ({
             ) : null}
             {feedback.country ? (
               <span className="text-rd-muted dark:text-rd-dark-muted">
-                {feedback.correct ? 'Thread found' : 'Thread explored'} ·{' '}
+                Atlas thread {feedback.correct ? 'found' : 'explored'} ·{' '}
                 {feedback.country.flag} {feedback.country.name}{' '}
                 {feedback.country.discovered}/{feedback.country.total}
               </span>
@@ -215,11 +218,11 @@ export const WordCard = ({
         </div>
       ) : step ? (
         <div className="mt-4">
-          <p className="text-sm font-semibold text-rd-text dark:text-rd-dark-text">
-            {STEP_TITLES[step]}
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-rd-muted dark:text-rd-dark-muted">
+            Checkpoint {STEP_ORDER.indexOf(step) + 1} of 3
           </p>
-          <p className="mt-0.5 text-xs text-rd-muted dark:text-rd-dark-muted">
-            {STEP_HINTS[step]}
+          <p className="mt-0.5 text-sm font-semibold text-rd-text dark:text-rd-dark-text">
+            {getStepTitle(step, word.word)}
           </p>
           <div
             className={[
@@ -229,8 +232,24 @@ export const WordCard = ({
           >
             {options.map(renderOption)}
           </div>
-          <p className="mt-3 text-center text-xs text-rd-muted dark:text-rd-dark-muted">
-            One guess per checkpoint. A wrong guess still reveals the route.
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold">
+            <span className="rounded-full bg-rd-green/10 px-2 py-0.5 text-rd-green">
+              ✓ ×{multipliers.gain}
+            </span>
+            <span className="rounded-full bg-rd-red/10 px-2 py-0.5 text-rd-red">
+              ✗ ×{multipliers.loss}
+            </span>
+            <span className="text-rd-muted dark:text-rd-dark-muted">
+              min {CARGO_FLOOR}
+            </span>
+            {step === 'country' ? (
+              <span className="rounded-full bg-rd-orange/10 px-2 py-0.5 text-rd-orange">
+                target +{TARGET_BONUS_PERCENT}%
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1 text-center text-[11px] text-rd-muted dark:text-rd-dark-muted">
+            Misses still show the answer.
           </p>
         </div>
       ) : (
