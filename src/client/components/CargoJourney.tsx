@@ -424,6 +424,99 @@ const Sun = ({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) => (
   </g>
 );
 
+const CloudBanner = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path
+      d="M-68 9 C-76 -2 -62 -13 -49 -8 C-42 -19 -22 -21 -13 -8 C-4 -17 11 -17 19 -7 C30 -13 45 -6 44 5 C53 8 50 16 39 16 H-60 C-72 16 -77 12 -68 9 Z"
+      fill={MAP.cream}
+      opacity={0.92}
+    />
+    <text
+      x={-12}
+      y={4}
+      textAnchor="middle"
+      fontSize={8.5}
+      fontWeight={700}
+      fontFamily="inherit"
+      letterSpacing={1.3}
+      fill={MAP.ink}
+      opacity={0.68}
+    >
+      MOTHER TONGUE
+    </text>
+  </g>
+);
+
+const PaperPlane = ({
+  x,
+  y,
+  scale = 1,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+}) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <path
+      d="M-10 2 L10 -6 L2 2 L0 10 L-10 2 Z"
+      fill={MAP.cream}
+      stroke={MAP.ink}
+      strokeWidth={1.2}
+      strokeLinejoin="round"
+    />
+    <path d="M-10 2 L0 10" fill="none" stroke={MAP.coral} strokeWidth={1.2} />
+    <path
+      d="M-18 8 Q-26 12 -34 8"
+      fill="none"
+      stroke={MAP.ink}
+      strokeWidth={1}
+      strokeDasharray="2 3"
+      opacity={0.35}
+    />
+  </g>
+);
+
+const Kite = ({
+  x,
+  y,
+  scale = 1,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+}) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <path
+      d="M0 -13 L11 0 L0 13 L-11 0 Z"
+      fill={MAP.orangeSoft}
+      stroke={MAP.ink}
+      strokeWidth={1.2}
+      strokeLinejoin="round"
+    />
+    <path
+      d="M0 -13 V13 M-11 0 H11"
+      fill="none"
+      stroke={MAP.coral}
+      strokeWidth={1}
+    />
+    <path
+      d="M0 13 C2 19 -4 21 -1 27 C2 32 -4 34 0 40"
+      fill="none"
+      stroke={MAP.ink}
+      strokeWidth={1}
+      strokeLinecap="round"
+      opacity={0.5}
+    />
+    <path
+      d="M2 20 L7 18 M-3 26 L2 24 M1 33 L6 31"
+      fill="none"
+      stroke={MAP.coral}
+      strokeWidth={1.2}
+      strokeLinecap="round"
+    />
+  </g>
+);
+
 const Bird = ({ x, y }: { x: number; y: number }) => (
   <path
     transform={`translate(${x} ${y})`}
@@ -573,8 +666,11 @@ export const CargoJourney = ({
 
       <Cloud x={330} y={34} scale={0.9} />
       <Cloud x={470} y={30} scale={0.55} />
+      <CloudBanner x={130} y={40} />
       <Sun x={560} y={48} scale={0.8} />
-      <Bird x={250} y={82} />
+      <PaperPlane x={92} y={82} scale={0.75} />
+      <Kite x={218} y={70} scale={0.7} />
+      <Bird x={285} y={78} />
       <Bird x={405} y={62} />
       <Bird x={488} y={88} />
 
