@@ -16,7 +16,7 @@ export const ProgressBar = ({
   return (
     <div
       className={[
-        'h-1.5 overflow-hidden rounded-full bg-rd-border dark:bg-rd-dark-border',
+        'h-1.5 overflow-hidden bg-rd-border dark:bg-rd-dark-border',
         className,
       ].join(' ')}
       role="progressbar"
@@ -27,7 +27,7 @@ export const ProgressBar = ({
     >
       <div
         className={[
-          'h-full rounded-full transition-[width] duration-500 ease-out',
+          'h-full transition-[width] duration-500 ease-out',
           green ? 'bg-rd-green' : 'bg-rd-orange',
         ].join(' ')}
         style={{ width: `${value}%` }}

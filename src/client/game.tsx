@@ -13,16 +13,14 @@ import { createRoot } from 'react-dom/client';
 import { context, showShareSheet, showToast } from '@devvit/web/client';
 import type {
   DailyWord,
-  DecisionAction,
   FinishResponse,
   GuessResponse,
   GuessStep,
   InitResponse,
   WordProgress,
 } from '../shared/api';
-import { STEP_ORDER, formatCargo, getIsGrandBoss } from '../shared/game';
+import { STEP_ORDER, formatCargo } from '../shared/game';
 import { Atlas } from './components/Atlas';
-import { BankCarryCard } from './components/BankCarryCard';
 import { CommunityTarget } from './components/CommunityTarget';
 import { HowToPlay } from './components/HowToPlay';
 import { Results } from './components/Results';
@@ -52,7 +50,7 @@ const emptyWordProgress: WordProgress = {
 };
 
 const findActiveStep = (data: InitResponse): ActiveStep | null => {
-  if (data.progress.completed || data.progress.awaitingDecision) return null;
+  if (data.progress.completed) return null;
   const word = data.words[data.progress.wordIndex];
   if (!word) return null;
   const progress = data.progress.words[word.id];
@@ -66,14 +64,14 @@ const findActiveStep = (data: InitResponse): ActiveStep | null => {
 };
 
 const LoadingCard = () => (
-  <div className="rounded-xl border border-rd-border bg-rd-card p-4 dark:border-rd-dark-border dark:bg-rd-dark-card">
-    <div className="h-3 w-24 animate-pulse rounded bg-rd-border dark:bg-rd-dark-border" />
-    <div className="mt-4 h-10 w-48 animate-pulse rounded bg-rd-border dark:bg-rd-dark-border" />
+  <div className="border-y border-rd-text/25 bg-transparent py-4 dark:border-rd-dark-text/25">
+    <div className="h-3 w-24 animate-pulse bg-rd-border dark:bg-rd-dark-border" />
+    <div className="mt-4 h-10 w-48 animate-pulse bg-rd-border dark:bg-rd-dark-border" />
     <div className="mt-4 space-y-2">
       {[0, 1, 2, 3].map((item) => (
         <div
           key={item}
-          className="h-10 animate-pulse rounded-lg bg-rd-subtle dark:bg-rd-dark-subtle"
+          className="h-10 animate-pulse bg-rd-subtle dark:bg-rd-dark-subtle"
         />
       ))}
     </div>
@@ -87,14 +85,14 @@ const ErrorCard = ({
   message: string;
   onRetry: () => void;
 }) => (
-  <div className="rounded-xl border border-rd-border bg-rd-card p-4 text-center dark:border-rd-dark-border dark:bg-rd-dark-card">
+  <div className="border-y border-rd-text/25 py-6 text-center dark:border-rd-dark-text/25">
     <p className="text-sm font-semibold text-rd-text dark:text-rd-dark-text">
       {message}
     </p>
     <button
       type="button"
       onClick={onRetry}
-      className="mt-3 rounded-full bg-rd-orange px-4 py-2 text-sm font-semibold text-white hover:bg-rd-orange-hover"
+      className="mt-3 bg-rd-text px-4 py-2 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
     >
       Try again
     </button>
@@ -110,7 +108,6 @@ const GameApp = () => {
     notice,
     clearNotice,
     guess,
-    decide,
     finish,
     refreshAtlas,
     reload,
@@ -161,20 +158,15 @@ const GameApp = () => {
   };
 
   const handleNext = async () => {
-    if (!feedback) return;
-    const shouldFinish =
-      feedback.response.wordComplete && !feedback.response.awaitingDecision;
+    if (!feedback || !data) return;
+    const isLastWord = feedback.wordIndex + 1 >= data.words.length;
+    const shouldFinish = feedback.response.wordComplete && isLastWord;
     setFeedback(null);
     if (shouldFinish) {
       requestedFinish.current = true;
       const finished = await finish();
       if (finished) setResult(finished);
     }
-  };
-
-  const handleDecide = async (action: DecisionAction) => {
-    const response = await decide(action);
-    if (response) setFeedback(null);
   };
 
   const handleFinish = async () => {
@@ -232,70 +224,92 @@ const GameApp = () => {
   const community = context.subredditName
     ? `r/${context.subredditName}`
     : 'this community';
-  const nextIsBoss = data.progress.wordIndex + 1 === 2;
-  const nextIsGrandBoss = nextIsBoss && getIsGrandBoss(data.dayKey);
-  const displayCargo = result
-    ? result.cargo
-    : data.progress.completed
-      ? data.progress.dailyTotal
-      : data.progress.cargo;
-  const displayBanked = result ? result.banked : data.progress.banked;
+  const displayCargo = result ? result.cargo : data.progress.cargo;
+  const deliveredItems = result
+    ? result.review.filter((word) =>
+        STEP_ORDER.every((step) => word.progress[step] === 'correct')
+      ).length
+    : data.words.filter((word) => {
+        const wordProgress = data.progress.words[word.id];
+        return (
+          wordProgress !== undefined &&
+          STEP_ORDER.every((step) => wordProgress[step] === 'correct')
+        );
+      }).length;
 
   const nextLabel = feedback
-    ? feedback.response.awaitingDecision
-      ? 'Deliver word'
-      : feedback.response.wordComplete
+    ? feedback.response.wordComplete
+      ? feedback.wordIndex + 1 >= data.words.length
         ? 'See results'
-        : feedback.step === 'origin'
-          ? 'Next: literal meaning'
-          : feedback.step === 'meaning'
-            ? 'Next: home country'
-            : 'Next checkpoint'
+        : 'Next delivery'
+      : feedback.step === 'origin'
+        ? 'Next: literal meaning'
+        : feedback.step === 'meaning'
+          ? 'Next: home country'
+          : 'Next layover'
     : 'Continue';
 
   return (
     <div className="min-h-screen bg-rd-bg text-rd-text dark:bg-rd-dark-bg dark:text-rd-dark-text">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-3 py-3">
-        <header className="border-b border-rd-border pb-2 dark:border-rd-dark-border">
-          <div className="flex items-center justify-between text-xs text-rd-muted dark:text-rd-dark-muted">
-            <span className="font-semibold">{community}</span>
-            <span>#{data.puzzleNumber}</span>
+        <header className="border-b border-rd-text/25 pb-3 dark:border-rd-dark-text/25">
+          <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
+            <span>{community}</span>
+            <span className="font-mono tracking-normal">
+              Flight #{data.puzzleNumber}
+            </span>
           </div>
-          <div className="mt-1 flex items-center justify-between gap-2">
-            <h1 className="text-xl font-bold">Mother Tongue</h1>
-            <div className="flex items-center gap-3">
+          <div className="mt-2 flex items-end justify-between gap-3">
+            <div>
+              <h1 className="font-serif text-2xl font-bold leading-none text-rd-text dark:text-rd-dark-text">
+                Mother Tongue
+              </h1>
+              <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
+                Word courier · three deliveries a day
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setHelpOpen(true)}
-                className="text-xs font-semibold text-rd-blue hover:underline"
+                className="text-rd-blue underline decoration-dotted underline-offset-4 hover:text-rd-orange"
               >
                 How to play
               </button>
               <button
                 type="button"
                 onClick={openAtlas}
-                className="text-xs font-semibold text-rd-blue hover:underline"
+                className="text-rd-blue underline decoration-dotted underline-offset-4 hover:text-rd-orange"
               >
-                Atlas {data.atlas.discovered}/{data.atlas.total}
+                Atlas{' '}
+                <span className="font-mono">
+                  {data.atlas.discovered}/{data.atlas.total}
+                </span>
               </button>
             </div>
           </div>
-          <div className="mt-2 grid grid-cols-3 divide-x divide-rd-border border-y border-rd-border py-1.5 text-center text-xs dark:divide-rd-dark-border dark:border-rd-dark-border">
+          <div className="mt-3 grid grid-cols-3 divide-x divide-rd-text/20 border-t border-rd-text/20 pt-2 text-center dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
             <div>
-              <p className="text-rd-muted dark:text-rd-dark-muted">Cargo</p>
-              <p className="font-bold tabular-nums">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
+                Crates
+              </p>
+              <p className="mt-0.5 font-mono text-base font-bold tabular-nums">
                 {formatCargo(displayCargo)}
               </p>
             </div>
             <div>
-              <p className="text-rd-muted dark:text-rd-dark-muted">Banked</p>
-              <p className="font-bold tabular-nums">
-                {formatCargo(displayBanked)}
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
+                Items
+              </p>
+              <p className="mt-0.5 font-mono text-base font-bold tabular-nums">
+                {deliveredItems}/{data.words.length}
               </p>
             </div>
             <div>
-              <p className="text-rd-muted dark:text-rd-dark-muted">Streak</p>
-              <p className="font-bold tabular-nums">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
+                Streak
+              </p>
+              <p className="mt-0.5 font-mono text-base font-bold tabular-nums">
                 {data.streak.count > 0
                   ? `${data.streak.count} day${data.streak.count === 1 ? '' : 's'}`
                   : '—'}
@@ -310,7 +324,7 @@ const GameApp = () => {
           <button
             type="button"
             onClick={clearNotice}
-            className="rounded-lg border border-rd-orange/30 bg-rd-orange/5 px-3 py-2 text-left text-xs font-medium text-rd-orange"
+            className="border-l-2 border-rd-orange pl-3 text-left text-xs font-medium text-rd-orange"
           >
             {notice} · tap to dismiss
           </button>
@@ -336,21 +350,8 @@ const GameApp = () => {
             busy={busy}
             nextLabel={nextLabel}
             cargo={feedback.response.progress.cargo}
-            isBoss={feedback.response.progress.isBoss}
-            isGrandBoss={feedback.response.progress.isGrandBoss}
             onGuess={(value) => void handleGuess(value)}
             onNext={() => void handleNext()}
-          />
-        ) : data.progress.awaitingDecision ? (
-          <BankCarryCard
-            cargo={data.progress.cargo}
-            banked={data.progress.banked}
-            wordIndex={data.progress.wordIndex}
-            nextIsBoss={nextIsBoss}
-            nextIsGrandBoss={nextIsGrandBoss}
-            busy={busy}
-            onBank={() => void handleDecide('bank')}
-            onCarry={() => void handleDecide('carry')}
           />
         ) : active ? (
           <WordCard
@@ -364,28 +365,28 @@ const GameApp = () => {
             busy={busy}
             nextLabel="Continue"
             cargo={data.progress.cargo}
-            isBoss={data.progress.isBoss}
-            isGrandBoss={data.progress.isGrandBoss}
             onGuess={(value) => void handleGuess(value)}
             onNext={() => void handleNext()}
           />
         ) : (
-          <div className="rounded-xl border border-rd-border bg-rd-card p-4 text-center dark:border-rd-dark-border dark:bg-rd-dark-card">
-            <p className="text-xs text-rd-muted dark:text-rd-dark-muted">
+          <div className="border-y border-rd-text/25 py-6 text-center dark:border-rd-dark-text/25">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
               Route complete
             </p>
-            <h2 className="mt-1 text-lg font-bold">All three words are in.</h2>
+            <h2 className="mt-1 font-serif text-xl font-bold">
+              All three deliveries are in.
+            </h2>
             <button
               type="button"
               onClick={() => void handleFinish()}
-              className="mt-3 rounded-full bg-rd-orange px-4 py-2 text-sm font-semibold text-white hover:bg-rd-orange-hover"
+              className="mt-3 bg-rd-text px-4 py-2 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
             >
               See results
             </button>
           </div>
         )}
 
-        <footer className="pb-2 text-center text-xs text-rd-muted dark:text-rd-dark-muted">
+        <footer className="pb-2 text-center font-serif text-xs italic text-rd-muted dark:text-rd-dark-muted">
           A daily word game for {community}.
         </footer>
       </div>

@@ -32,51 +32,55 @@ const Splash = () => {
 
   return (
     <div className="min-h-[248px] bg-rd-bg p-4 text-rd-text dark:bg-rd-dark-bg dark:text-rd-dark-text">
-      <div className="flex items-center justify-between text-xs text-rd-muted dark:text-rd-dark-muted">
-        <span className="font-semibold">
+      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
+        <span>
           {context.subredditName
             ? `r/${context.subredditName}`
             : 'Mother Tongue'}
         </span>
-        <span>{teaser ? `#${teaser.puzzleNumber}` : '—'}</span>
+        <span className="font-mono tracking-normal">
+          {teaser ? `Flight #${teaser.puzzleNumber}` : '—'}
+        </span>
       </div>
 
       <div className="mt-2 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Mother Tongue</h1>
+          <h1 className="font-serif text-2xl font-bold leading-none">
+            Mother Tongue
+          </h1>
           <p className="mt-1 text-sm text-rd-muted dark:text-rd-dark-muted">
-            Guess the route. Keep the cargo.
+            Load crates. Deliver items.
           </p>
         </div>
         {teaser && teaser.streak.count > 0 ? (
-          <span className="shrink-0 text-xs font-semibold text-rd-muted dark:text-rd-dark-muted">
+          <span className="shrink-0 font-mono text-xs font-semibold text-rd-muted dark:text-rd-dark-muted">
             {teaser.streak.count}-day streak
           </span>
         ) : null}
       </div>
 
       <div className="mt-2 flex items-baseline justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-rd-muted dark:text-rd-dark-muted">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
           Today’s first word
         </p>
-        <p className="text-base font-bold text-rd-text dark:text-rd-dark-text">
+        <p className="font-serif text-lg font-bold text-rd-text dark:text-rd-dark-text">
           {teaser?.word ?? '· · ·'}
         </p>
       </div>
-      <div className="mt-1 overflow-hidden rounded-xl">
+      <div className="mt-1 overflow-hidden border border-rd-text/30 dark:border-rd-dark-text/30">
         <CargoJourney word={teaser?.word ?? 'word'} />
       </div>
       <p className="mt-1.5 text-center text-[11px] text-rd-muted dark:text-rd-dark-muted">
-        3 words · 9 guesses · about a minute
+        3 deliveries · 9 layovers
       </p>
 
       {teaser ? (
         <div className="mt-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-rd-text dark:text-rd-dark-text">
-              Target: {teaser.target.flag} {teaser.target.name}
+            <span className="font-serif font-bold text-rd-text dark:text-rd-dark-text">
+              Delivery target: {teaser.target.flag} {teaser.target.name}
             </span>
-            <span className="font-semibold tabular-nums text-rd-orange">
+            <span className="font-mono font-semibold tabular-nums text-rd-orange">
               {teaser.target.completed
                 ? 'Filled'
                 : `${teaser.target.discovered}/${teaser.target.total}`}
@@ -92,10 +96,10 @@ const Splash = () => {
 
       <div className="mt-3">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-rd-muted dark:text-rd-dark-muted">
+          <span className="font-serif font-bold text-rd-muted dark:text-rd-dark-muted">
             Community atlas
           </span>
-          <span className="font-semibold tabular-nums text-rd-text dark:text-rd-dark-text">
+          <span className="font-mono font-semibold tabular-nums text-rd-text dark:text-rd-dark-text">
             {teaser ? `${teaser.atlas.discovered}/${teaser.atlas.total}` : '—'}
           </span>
         </div>
@@ -109,11 +113,11 @@ const Splash = () => {
       <button
         type="button"
         onClick={(event) => requestExpandedMode(event.nativeEvent, 'game')}
-        className="mt-4 w-full rounded-full bg-rd-orange px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rd-orange-hover"
+        className="mt-4 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
       >
         Play today’s 3 words
       </button>
-      <p className="mt-2 text-center text-[11px] text-rd-muted dark:text-rd-dark-muted">
+      <p className="mt-2 text-center font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
         Misses still reveal the route.
       </p>
     </div>

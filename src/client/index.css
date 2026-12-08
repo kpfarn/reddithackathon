@@ -1,27 +1,27 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-rd-orange: #ff4500;
-  --color-rd-orange-hover: #d93a00;
-  --color-rd-blue: #0079d3;
-  --color-rd-green: #1a8917;
-  --color-rd-red: #d32f2f;
+  --color-rd-orange: #d9552f;
+  --color-rd-orange-hover: #b84424;
+  --color-rd-blue: #2b6d86;
+  --color-rd-green: #2f7d5c;
+  --color-rd-red: #b23a2e;
 
-  --color-rd-bg: #ffffff;
-  --color-rd-card: #ffffff;
-  --color-rd-subtle: #f6f7f8;
-  --color-rd-border: #edeff1;
-  --color-rd-text: #1a1a1b;
-  --color-rd-muted: #576f76;
-  --color-rd-faint: #878a8c;
+  --color-rd-bg: #f3efe4;
+  --color-rd-card: #f3efe4;
+  --color-rd-subtle: #e9e4d7;
+  --color-rd-border: #c9c2b2;
+  --color-rd-text: #162e33;
+  --color-rd-muted: #5f6f6b;
+  --color-rd-faint: #8c9893;
 
-  --color-rd-dark-bg: #0b1416;
-  --color-rd-dark-card: #1a1a1b;
-  --color-rd-dark-subtle: #272729;
-  --color-rd-dark-border: #343536;
-  --color-rd-dark-text: #d7dadc;
-  --color-rd-dark-muted: #818384;
-  --color-rd-dark-faint: #a6a6a6;
+  --color-rd-dark-bg: #101f22;
+  --color-rd-dark-card: #101f22;
+  --color-rd-dark-subtle: #1a2c30;
+  --color-rd-dark-border: #33494d;
+  --color-rd-dark-text: #e9e4d7;
+  --color-rd-dark-muted: #9aaba5;
+  --color-rd-dark-faint: #7d8d88;
 
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
@@ -60,71 +60,101 @@
   }
 }
 
-@keyframes cargo-route {
+@keyframes cargo-fade {
   0% {
     opacity: 0;
-    transform: translate(0, 0);
   }
   4% {
     opacity: 1;
-    transform: translate(0, 0);
-  }
-  8% {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
-  24% {
-    opacity: 1;
-    transform: translate(120px, -40px);
-  }
-  30% {
-    opacity: 1;
-    transform: translate(120px, -40px);
-  }
-  46% {
-    opacity: 1;
-    transform: translate(250px, -20px);
-  }
-  52% {
-    opacity: 1;
-    transform: translate(250px, -20px);
-  }
-  68% {
-    opacity: 1;
-    transform: translate(370px, -70px);
-  }
-  74% {
-    opacity: 1;
-    transform: translate(370px, -70px);
-  }
-  90% {
-    opacity: 1;
-    transform: translate(465px, -40px);
   }
   96% {
     opacity: 1;
-    transform: translate(465px, -40px);
   }
   100% {
     opacity: 0;
-    transform: translate(465px, -40px);
   }
 }
 
 .cargo-route {
   opacity: 0;
-  animation: cargo-route 8s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  animation: cargo-fade 9s cubic-bezier(0.45, 0, 0.2, 1) infinite;
 }
 
-@keyframes cargo-ping {
+@keyframes cargo-crate-one {
   0%,
-  20% {
+  25% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  27% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  79% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: translate(-14px, 24px) rotate(18deg);
+  }
+}
+
+.cargo-crate-one {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cargo-crate-one 9s linear infinite;
+}
+
+@keyframes cargo-crate-two {
+  0%,
+  52% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  54%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cargo-crate-two {
+  animation: cargo-crate-two 9s linear infinite;
+}
+
+@keyframes flight-trail {
+  0% {
+    stroke-dashoffset: 491.16;
     opacity: 0;
   }
-  26% {
-    opacity: 0.4;
+  4% {
+    opacity: 1;
   }
-  36%,
+  96% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.flight-trail {
+  animation: flight-trail 9s linear infinite;
+}
+
+@keyframes checkpoint-ping {
+  0% {
+    opacity: 0;
+  }
+  3.5% {
+    opacity: 0.55;
+  }
+  7% {
+    opacity: 0;
+  }
   100% {
     opacity: 0;
   }
@@ -132,18 +162,17 @@
 
 .cargo-ping {
   opacity: 0;
-  animation: cargo-ping 8s ease-out infinite;
+  animation: checkpoint-ping 9s ease-out infinite;
 }
 
-@keyframes cargo-arrive {
+@keyframes destination-ping {
   0%,
-  84% {
+  88% {
     opacity: 0;
   }
-  90% {
+  94% {
     opacity: 0.55;
   }
-  98%,
   100% {
     opacity: 0;
   }
@@ -151,79 +180,7 @@
 
 .cargo-arrive {
   opacity: 0;
-  animation: cargo-arrive 8s ease-out infinite;
-}
-
-@keyframes cargo-value-0 {
-  0%,
-  27.9% {
-    opacity: 1;
-  }
-  28%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes cargo-value-1 {
-  0%,
-  27.9% {
-    opacity: 0;
-  }
-  28%,
-  49.9% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes cargo-value-2 {
-  0%,
-  49.9% {
-    opacity: 0;
-  }
-  50%,
-  71.9% {
-    opacity: 1;
-  }
-  72%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes cargo-value-3 {
-  0%,
-  71.9% {
-    opacity: 0;
-  }
-  72%,
-  100% {
-    opacity: 1;
-  }
-}
-
-.cargo-value-0 {
-  opacity: 0;
-  animation: cargo-value-0 8s linear infinite;
-}
-
-.cargo-value-1 {
-  opacity: 0;
-  animation: cargo-value-1 8s linear infinite;
-}
-
-.cargo-value-2 {
-  opacity: 0;
-  animation: cargo-value-2 8s linear infinite;
-}
-
-.cargo-value-3 {
-  opacity: 0;
-  animation: cargo-value-3 8s linear infinite;
+  animation: destination-ping 9s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -232,23 +189,28 @@
     animation: none;
   }
 
+  .cargo-crate-one {
+    opacity: 0;
+    animation: none;
+  }
+
+  .cargo-crate-two {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .flight-trail {
+    opacity: 0;
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
   .cargo-ping {
     animation: none;
   }
 
   .cargo-arrive {
-    animation: none;
-  }
-
-  .cargo-value-0 {
-    opacity: 1;
-    animation: none;
-  }
-
-  .cargo-value-1,
-  .cargo-value-2,
-  .cargo-value-3 {
-    opacity: 0;
     animation: none;
   }
 }

@@ -5,7 +5,7 @@ import { createPost } from './post';
 export const ensureDailyPost = async (
   dayKey = getDayKey()
 ): Promise<{ postId: string; created: boolean }> => {
-  const guardKey = `mt2:posted:${dayKey}`;
+  const guardKey = `mt4:posted:${dayKey}`;
   const existing = await redis.get(guardKey);
   if (existing) return { postId: existing, created: false };
 

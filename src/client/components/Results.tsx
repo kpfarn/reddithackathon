@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { navigateTo } from '@devvit/web/client';
 import type { FinishResponse } from '../../shared/api';
+import { getCulturalItem } from '../../shared/culture';
 import { STEP_ORDER, formatCargo, getAtlasPercent } from '../../shared/game';
 import { AtlasProgress } from './Atlas';
 import { CommunityTarget } from './CommunityTarget';
@@ -45,45 +46,104 @@ export const Results = ({
   const exploredThreads = result.review.filter(
     (word) => word.progress.country !== 'unanswered'
   ).length;
+  const deliveredItems = result.review.filter((word) =>
+    STEP_ORDER.every((step) => word.progress[step] === 'correct')
+  ).length;
 
   return (
-    <div className="rounded-xl border border-rd-border bg-rd-card p-4 dark:border-rd-dark-border dark:bg-rd-dark-card">
+    <div className="border-t border-rd-text/25 pt-4 dark:border-rd-dark-text/25">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-xs text-rd-muted dark:text-rd-dark-muted">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
             Mother Tongue #{puzzleNumber} · route complete
           </p>
-          <p className="mt-1 text-4xl font-bold tabular-nums text-rd-text dark:text-rd-dark-text">
+          <p className="mt-1 font-mono text-5xl font-bold leading-none tabular-nums text-rd-text dark:text-rd-dark-text">
             {formatCargo(result.cargo)}
-            <span className="ml-1 text-base font-medium text-rd-muted dark:text-rd-dark-muted">
-              cargo
+            <span className="ml-1 font-sans text-[10px] font-semibold uppercase tracking-wide text-rd-muted">
+              crates
             </span>
           </p>
-          <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
-            {result.correctSteps}/9 checkpoints correct
+          <p className="mt-1 font-mono text-xs text-rd-muted dark:text-rd-dark-muted">
+            {result.correctSteps}/9 layovers correct
           </p>
-          <p className="mt-0.5 text-[11px] text-rd-muted dark:text-rd-dark-muted">
-            The leaderboard ranks cargo, not checkpoints.
+          <p className="mt-0.5 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
+            The leaderboard ranks crates, not layovers.
           </p>
         </div>
         <div className="text-right text-xs text-rd-muted dark:text-rd-dark-muted">
-          <p className="font-semibold text-rd-text dark:text-rd-dark-text">
-            {result.rank ? `Rank #${result.rank} today` : 'Rank: top 100+'}
+          <p className="font-mono font-bold text-rd-text dark:text-rd-dark-text">
+            {result.rank ? `Rank #${result.rank}` : 'Top 100+'}
           </p>
-          <p className="mt-0.5">{result.streak.count}-day streak</p>
+          <p className="mt-0.5 font-mono">{result.streak.count}-day streak</p>
+        </div>
+      </div>
+
+      <div className="mt-3 border-y border-rd-text/20 py-3 dark:border-rd-dark-text/20">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <h3 className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
+            Cultural deliveries
+          </h3>
+          <span
+            className={
+              deliveredItems === result.review.length
+                ? 'font-mono font-bold text-rd-green'
+                : 'font-mono font-bold text-rd-orange'
+            }
+          >
+            {deliveredItems}/{result.review.length} delivered
+          </span>
+        </div>
+        <p className="mt-1 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
+          Small celebrations from each word’s home country. Perfect routes
+          deliver them.
+        </p>
+        <div className="mt-2 grid grid-cols-1 divide-y divide-rd-text/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-rd-dark-text/20">
+          {result.review.map((word) => {
+            const delivered = STEP_ORDER.every(
+              (step) => word.progress[step] === 'correct'
+            );
+            const item = getCulturalItem(word.countryCode);
+            return (
+              <div
+                key={word.word}
+                className="flex items-start gap-2 py-2 sm:px-2.5 sm:py-0 sm:first:pl-0 sm:last:pr-0"
+              >
+                <span className="text-xl" aria-hidden="true">
+                  {item.emoji}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
+                    {item.name}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-rd-muted dark:text-rd-dark-muted">
+                    {word.flag} {word.countryName} · “{word.word}”
+                  </p>
+                </div>
+                <span
+                  className={
+                    delivered
+                      ? 'ml-auto shrink-0 font-mono text-[9px] font-bold uppercase tracking-wide text-rd-green'
+                      : 'ml-auto shrink-0 font-mono text-[9px] font-bold uppercase tracking-wide text-rd-muted dark:text-rd-dark-muted'
+                  }
+                >
+                  {delivered ? 'Delivered' : 'Left behind'}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
       <div className="mt-3">
-        <CommunityTarget target={result.target} title="Target" />
+        <CommunityTarget target={result.target} />
       </div>
 
-      <div className="mt-3 rounded-lg border border-rd-border p-3 dark:border-rd-dark-border">
+      <div className="mt-3 border-y border-rd-text/20 py-3 dark:border-rd-dark-text/20">
         <AtlasProgress atlas={result.atlas} />
         <p className="mt-2 text-xs text-rd-muted dark:text-rd-dark-muted">
           {exploredThreads} language thread
           {exploredThreads === 1 ? '' : 's'} traced this run ·{' '}
-          {result.stats.players} players · {result.stats.solves} correct steps
+          {result.stats.players} players · {result.stats.solves} correct layovers
         </p>
         <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
           {result.atlas.discovered === 0
@@ -96,24 +156,24 @@ export const Results = ({
         <button
           type="button"
           onClick={onShare}
-          className="rounded-full bg-rd-orange px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rd-orange-hover"
+          className="bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
         >
           Share result
         </button>
         <button
           type="button"
           onClick={onOpenAtlas}
-          className="rounded-full border border-rd-border px-4 py-2.5 text-sm font-semibold text-rd-text transition-colors hover:bg-rd-subtle dark:border-rd-dark-border dark:text-rd-dark-text dark:hover:bg-rd-dark-subtle"
+          className="border border-rd-text/40 px-4 py-2.5 text-sm font-semibold text-rd-text transition-colors hover:border-rd-orange hover:text-rd-orange dark:border-rd-dark-text/40 dark:text-rd-dark-text"
         >
           Open atlas
         </button>
       </div>
 
       <div className="mt-4">
-        <h3 className="text-xs font-semibold text-rd-muted dark:text-rd-dark-muted">
+        <h3 className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
           Your route
         </h3>
-        <div className="mt-1.5 divide-y divide-rd-border rounded-lg border border-rd-border dark:divide-rd-dark-border dark:border-rd-dark-border">
+        <div className="mt-1.5 divide-y divide-rd-text/20 border-y border-rd-text/20 dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
           {result.review.map((word) => {
             const correct = STEP_ORDER.filter(
               (step) => word.progress[step] === 'correct'
@@ -121,14 +181,14 @@ export const Results = ({
             return (
               <div key={word.word} className="px-3 py-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-rd-text dark:text-rd-dark-text">
+                  <p className="font-serif text-base font-bold text-rd-text dark:text-rd-dark-text">
                     {word.word}
                   </p>
                   <span
                     className={
                       correct === 3
-                        ? 'text-xs font-semibold text-rd-green'
-                        : 'text-xs font-semibold text-rd-orange'
+                        ? 'font-mono text-xs font-bold text-rd-green'
+                        : 'font-mono text-xs font-bold text-rd-orange'
                     }
                   >
                     {correct}/3
@@ -148,7 +208,7 @@ export const Results = ({
                       `https://www.etymonline.com/word/${encodeURIComponent(word.word)}`
                     )
                   }
-                  className="mt-1 text-xs font-semibold text-rd-blue hover:underline"
+                  className="mt-1 text-xs font-semibold text-rd-blue underline decoration-dotted underline-offset-4 hover:text-rd-orange"
                 >
                   Etymonline
                 </button>
@@ -159,15 +219,15 @@ export const Results = ({
       </div>
 
       <div className="mt-4">
-        <h3 className="text-xs font-semibold text-rd-muted dark:text-rd-dark-muted">
+        <h3 className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
           Today’s leaderboard
         </h3>
         {result.leaderboard.length === 0 ? (
-          <p className="mt-1.5 text-xs text-rd-muted dark:text-rd-dark-muted">
+          <p className="mt-1.5 font-serif text-xs italic text-rd-muted dark:text-rd-dark-muted">
             You are the first finisher.
           </p>
         ) : (
-          <ol className="mt-1.5 divide-y divide-rd-border rounded-lg border border-rd-border dark:divide-rd-dark-border dark:border-rd-dark-border">
+          <ol className="mt-1.5 divide-y divide-rd-text/20 border-y border-rd-text/20 dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
             {result.leaderboard.map((entry, index) => (
               <li
                 key={`${entry.userId}-${index}`}
@@ -178,11 +238,11 @@ export const Results = ({
                     : 'text-rd-text dark:text-rd-dark-text',
                 ].join(' ')}
               >
-                <span className="w-4 text-right tabular-nums text-rd-muted dark:text-rd-dark-muted">
+                <span className="w-4 text-right font-mono tabular-nums text-rd-muted dark:text-rd-dark-muted">
                   {index + 1}
                 </span>
                 <span className="truncate">u/{entry.username}</span>
-                <span className="ml-auto tabular-nums">
+                <span className="ml-auto font-mono tabular-nums">
                   {formatCargo(entry.cargo)}
                 </span>
               </li>
@@ -191,7 +251,7 @@ export const Results = ({
         )}
       </div>
 
-      <p className="mt-4 text-center text-xs text-rd-muted dark:text-rd-dark-muted">
+      <p className="mt-4 text-center font-serif text-xs italic text-rd-muted dark:text-rd-dark-muted">
         Next route in <NextPuzzleCountdown /> · 00:00 UTC
       </p>
     </div>

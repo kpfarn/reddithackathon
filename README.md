@@ -7,21 +7,21 @@ A daily word game for Reddit, built with Devvit Web.
 Three borrowed words. Guess each one’s route back to English: source language,
 old meaning, home country.
 
-- **Cargo is your score.** Correct answers multiply it, wrong answers shrink
-  it, and it never drops below 25.
-- **Bank or carry.** After words 1 and 2, bank to keep your cargo or carry it
-  into the next word for a bigger finish.
-- **Word 3 is the boss.** Bigger swings, no bank. Sunday is the grand boss.
-- **The atlas is shared.** Every home guess fills a thread, right or wrong. The
-  daily target country pays +25%.
+- **Right layover:** +1 crate.
+- **Missed layover:** −1 crate, never below 0.
+- **Delivery target:** a correct home answer in the target country loads +1
+  bonus crate.
+- **Perfect word route:** get all three layovers right to deliver that country’s
+  cultural item.
+- **Shared atlas:** every home guess fills a thread, right or wrong.
 
-Normal scoring is ×1.5 for a correct checkpoint and ×0.7 for a wrong one. A
-run is three words, nine guesses, about a minute.
+A run is three deliveries, nine layovers, about a minute. The final crate count
+is your score.
 
 ## Why it works
 
 - One puzzle a day, the same for everyone in the subreddit.
-- One real decision per run: bank the cargo or carry it.
+- One clear loop: each layover either loads or loses a crate.
 - The shared atlas and daily leaderboard give people a reason to come back.
 - 63 words, 34 countries, and 47 language threads, with no content pipeline
   required.
@@ -34,39 +34,49 @@ npm run dev        # playtest on the development subreddit
 ```
 
 Open the daily post and tap **Play today’s 3 words**. The first-run rules sheet
-can be reopened from the header. Try both **Bank** and **Carry** paths on
-separate days or after the reset menu action. Finish all three words to see the
-cargo result, daily leaderboard, route review, and atlas progress.
+can be reopened from the header. Every right answer loads a crate; every miss
+loses one. Finish all three deliveries to see the crate result, delivered items,
+daily leaderboard, route review, and atlas progress.
 
 ## How the game works
 
 - `src/shared/content.ts` — the content bank: words, languages, countries,
   literals, notes, and the language-thread graph.
-- `src/shared/game.ts` — daily selection, option generation, cargo multipliers,
-  boss flags, atlas progress, share text.
-- `src/server/core/storage.ts` — Redis-backed day state, cargo, streaks,
+- `src/shared/game.ts` — daily selection, option generation, crate scoring,
+  atlas progress, share text.
+- `src/shared/culture.ts` — one small cultural item per country, revealed when a
+  word’s route is perfected.
+- `src/server/core/storage.ts` — Redis-backed day state, crates, streaks,
   leaderboard, and the persistent atlas.
-- `src/server/core/target.ts` — the daily community target country.
-- `src/server/routes/api.ts` — init / guess / decide / finish / atlas / teaser.
+- `src/server/core/target.ts` — the daily delivery target country.
+- `src/server/routes/api.ts` — init / guess / finish / atlas / teaser.
 - `src/client/game.tsx` — the expanded courier run.
 - `src/client/splash.tsx` — the inline feed card.
-- `src/client/components/CargoJourney.tsx` — the animated map: a suitcase
-  travels from an island through three checkpoints to English.
+- `src/client/components/CargoJourney.tsx` — the animated paper-plane map carrying
+  crates through three layovers to English.
 - `src/client/components/HowToPlay.tsx` — first-run visual rules sheet.
-- `src/client/components/WordCard.tsx` — the 3-checkpoint word card.
-- `src/client/components/BankCarryCard.tsx` — the bank/carry decision.
-- `src/client/components/CommunityTarget.tsx` — the shared daily target panel.
+- `src/client/components/WordCard.tsx` — the delivery card with three layovers.
+- `src/client/components/CommunityTarget.tsx` — the shared delivery target.
 - `src/client/components/Atlas.tsx` — the persistent atlas and progress.
-- `src/client/components/Results.tsx` — cargo total, target result, review,
-  leaderboard.
+- `src/client/components/Results.tsx` — crate total, delivered items, target,
+  review, leaderboard.
 
-### Cargo math
+### Crate math
 
-- Normal checkpoint: correct ×1.5, wrong ×0.7.
-- Boss checkpoint: correct ×1.75, wrong ×0.5.
-- Sunday grand boss: correct ×2.0, wrong ×0.5.
-- Cargo floor: 25. Cargo starts at 100 each word after a bank.
-- Target bonus: +25% of the cargo you held when you made the correct home guess.
+- Start with 0 crates.
+- Correct layover: +1 crate.
+- Missed layover: −1 crate, floor 0.
+- Target-country home answer: +1 bonus crate.
+- Perfect word route: the country’s cultural item is delivered.
+
+### Cultural items
+
+Each word carries one small cultural item from its home country. The item is
+delivered only when all three layovers for that word are correct — a perfect run
+delivers all three items, and a missed layover leaves that word’s item behind.
+
+The items are everyday celebrations: food, sport, craft, music, and objects.
+They are not sacred or ceremonial. See `src/shared/culture.ts`.
 
 ### Atlas model
 
@@ -76,8 +86,8 @@ into the community atlas hash, whether the guess was right or wrong. The atlas i
 idempotent: the same thread never counts twice.
 
 This is why India can sit at 2/4 while Japan is 1/1. It also means the atlas
-grows every day, even when a player misses the home checkpoint — the community
-still learns where the word came from. Only the cargo depends on being right.
+grows every day, even when a player misses the home layover — the community still
+learns where the word came from. Only the crate score depends on being right.
 
 ## Commands
 
@@ -103,7 +113,7 @@ Node 24 is required (see `.nvmrc`).
   progress for today, for playtesting. It does not clear the community atlas.
 - Old posts keep their own puzzle day and leaderboard; the atlas is shared
   across all of them.
-- Redis keys use the `mt2:` namespace. Older `mt:` playtest state is ignored, so
+- Redis keys use the `mt4:` namespace. Older `mt:`, `mt2:`, and `mt3:` playtest state is ignored, so
   a stale “already played today” state will not block the new build.
 
 ## Notes and next steps

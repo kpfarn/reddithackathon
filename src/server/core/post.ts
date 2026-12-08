@@ -5,11 +5,11 @@ export const createPost = async (dayKey = getDayKey()) => {
   const puzzleNumber = getPuzzleNumber(dayKey);
   return await reddit.submitCustomPost({
     subredditName: context.subredditName,
-    title: `Mother Tongue #${puzzleNumber} — carry the word home`,
+    title: `Mother Tongue #${puzzleNumber} — deliver the words`,
     entry: 'default',
     postData: { dayKey },
     textFallback: {
-      text: `Mother Tongue #${puzzleNumber}: three words, one shared atlas. Bank the cargo or carry it into the boss. Tap to play.`,
+      text: `Mother Tongue #${puzzleNumber}: three words, nine layovers, one shared atlas. Load crates on every right answer and deliver three cultural items. Tap to play.`,
     },
   });
 };

@@ -5,11 +5,7 @@ import type {
   WordProgress,
 } from '../../shared/api';
 import { getCountryMeta, type WordEntry } from '../../shared/content';
-import {
-  STEP_ORDER,
-  getAnswerField,
-  getIsGrandBoss,
-} from '../../shared/game';
+import { STEP_ORDER, getAnswerField, getIsGrandBoss } from '../../shared/game';
 import type { StoredDayState } from './storage';
 
 const toStatus = (value: boolean | undefined): StepStatus => {
@@ -45,25 +41,14 @@ export const isWordComplete = (
 ): boolean => {
   const word = words[index];
   if (!word) return false;
-  return STEP_ORDER.every((step) =>
-    answers.has(getAnswerField(word.id, step))
-  );
+  return STEP_ORDER.every((step) => answers.has(getAnswerField(word.id, step)));
 };
-
-export const isAwaitingDecision = (
-  words: readonly WordEntry[],
-  state: StoredDayState
-): boolean =>
-  state.settledWords === state.wordIndex &&
-  state.wordIndex < 2 &&
-  isWordComplete(words, state.answers, state.wordIndex);
 
 export const buildDayProgress = (
   words: readonly WordEntry[],
   state: StoredDayState,
   dayKey: string
 ): DayProgress => {
-  const awaitingDecision = isAwaitingDecision(words, state);
   const isBoss = state.wordIndex === 2;
   const isGrandBoss = isBoss && getIsGrandBoss(dayKey);
 
@@ -77,8 +62,8 @@ export const buildDayProgress = (
     banked: state.banked,
     wordIndex: state.wordIndex,
     settledWords: state.settledWords,
-    awaitingDecision,
-    dailyTotal: state.completed ? state.banked : state.banked + state.cargo,
+    awaitingDecision: false,
+    dailyTotal: state.cargo,
     isBoss,
     isGrandBoss,
   };

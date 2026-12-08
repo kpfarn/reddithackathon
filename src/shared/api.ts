@@ -63,7 +63,7 @@ export type AtlasTarget = {
   discovered: number;
   total: number;
   completed: boolean;
-  bonusPercent: number;
+  bonusCrates: number;
 };
 
 export type RecentDiscovery = {

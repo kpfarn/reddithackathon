@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type {
   AtlasResponse,
-  DecisionAction,
-  DecisionResponse,
   ErrorResponse,
   FinishResponse,
   GuessResponse,
@@ -76,9 +74,7 @@ export const useGame = () => {
           const updatedCountry = payload.country;
           const countries = updatedCountry
             ? previous.countries.map((country) =>
-                country.code === updatedCountry.code
-                  ? updatedCountry
-                  : country
+                country.code === updatedCountry.code ? updatedCountry : country
               )
             : previous.countries;
 
@@ -95,48 +91,6 @@ export const useGame = () => {
       } catch (guessError) {
         console.error('Mother Tongue guess failed', guessError);
         setNotice('The atlas could not be reached. Try again.');
-        return null;
-      } finally {
-        setBusy(false);
-      }
-    },
-    []
-  );
-
-  const decide = useCallback(
-    async (action: DecisionAction): Promise<DecisionResponse | null> => {
-      setBusy(true);
-      setNotice(null);
-      try {
-        const response = await fetch('/api/decide', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action }),
-        });
-        const payload: DecisionResponse | ErrorResponse = await response.json();
-        if (!response.ok || payload.type !== 'decision') {
-          setNotice(
-            payload.type === 'error'
-              ? payload.message
-              : 'Could not settle the cargo.'
-          );
-          return null;
-        }
-
-        setData((previous) =>
-          previous
-            ? {
-                ...previous,
-                progress: payload.progress,
-                target: payload.target,
-              }
-            : previous
-        );
-
-        return payload;
-      } catch (decisionError) {
-        console.error('Mother Tongue decision failed', decisionError);
-        setNotice('Could not settle the cargo. Try again.');
         return null;
       } finally {
         setBusy(false);
@@ -177,7 +131,7 @@ export const useGame = () => {
               progress: {
                 ...previous.progress,
                 completed: true,
-                cargo: 0,
+                cargo: payload.cargo,
                 banked: payload.banked,
                 wordIndex: 3,
                 settledWords: 3,
@@ -228,7 +182,6 @@ export const useGame = () => {
     notice,
     clearNotice: () => setNotice(null),
     guess,
-    decide,
     finish,
     refreshAtlas,
     reload: load,

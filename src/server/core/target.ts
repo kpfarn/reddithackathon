@@ -2,7 +2,7 @@ import { redis } from '@devvit/web/server';
 import type { AtlasTarget } from '../../shared/api';
 import type { CountryProgress } from '../../shared/api';
 import {
-  TARGET_BONUS_PERCENT,
+  TARGET_BONUS_CRATES,
   buildDailyPuzzle,
   getCountriesProgress,
   hashString,
@@ -26,7 +26,7 @@ export const getDailyTarget = async (
 ): Promise<AtlasTarget> => {
   const discovered = discoveredInput ?? (await getDiscoveredThreads());
   const countries = getCountriesProgress(discovered);
-  const key = `mt2:day:${dayKey}:target`;
+  const key = `mt4:day:${dayKey}:target`;
   const stored = await redis.get(key);
   let code = stored;
 
@@ -76,7 +76,7 @@ export const getDailyTarget = async (
       discovered: 0,
       total: 0,
       completed: false,
-      bonusPercent: TARGET_BONUS_PERCENT,
+      bonusCrates: TARGET_BONUS_CRATES,
     };
   }
 
@@ -87,6 +87,6 @@ export const getDailyTarget = async (
     discovered: country.discovered,
     total: country.total,
     completed: country.total > 0 && country.discovered === country.total,
-    bonusPercent: TARGET_BONUS_PERCENT,
+    bonusCrates: TARGET_BONUS_CRATES,
   };
 };

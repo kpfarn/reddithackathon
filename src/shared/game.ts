@@ -6,6 +6,7 @@ import {
   getCountryMeta,
   type WordEntry,
 } from './content';
+import { getCulturalItem } from './culture';
 import type {
   AtlasSummary,
   AtlasTarget,
@@ -19,57 +20,36 @@ const MS_PER_DAY = 86_400_000;
 const LAUNCH_DAY = '2026-12-05';
 const WORDS_PER_DAY = 3;
 
-export const CARGO_START = 100;
-export const CARGO_FLOOR = 25;
-export const TARGET_BONUS_PERCENT = 25;
-
-export type CargoMultipliers = {
-  gain: number;
-  loss: number;
-};
+export const CRATE_START = 0;
+export const CRATE_FLOOR = 0;
+export const TARGET_BONUS_CRATES = 1;
 
 export const getIsGrandBoss = (dayKey: string): boolean => {
   const date = new Date(`${dayKey}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.getUTCDay() === 0;
 };
 
-export const getCargoMultipliers = (
-  isBoss: boolean,
-  isGrandBoss: boolean
-): CargoMultipliers => {
-  if (!isBoss) return { gain: 1.5, loss: 0.7 };
-  return isGrandBoss ? { gain: 2, loss: 0.5 } : { gain: 1.75, loss: 0.5 };
-};
-
 export const formatCargo = (value: number): string =>
   Math.round(value).toLocaleString('en-US');
 
-export type CargoChange = {
+export type CrateChange = {
   nextCargo: number;
   delta: number;
   targetBonus: number;
 };
 
-export const applyCargoChange = (
-  cargo: number,
+export const applyCrateChange = (
+  crates: number,
   correct: boolean,
-  isBoss: boolean,
-  isGrandBoss: boolean,
-  targetBonusPercent = 0
-): CargoChange => {
-  const { gain, loss } = getCargoMultipliers(isBoss, isGrandBoss);
-  const grownCargo = correct
-    ? Math.round(cargo * gain)
-    : Math.max(CARGO_FLOOR, Math.round(cargo * loss));
-  const targetBonus =
-    correct && targetBonusPercent > 0
-      ? Math.round(cargo * (targetBonusPercent / 100))
-      : 0;
-  const nextCargo = grownCargo + targetBonus;
+  targetBonus: boolean
+): CrateChange => {
+  const swing = correct ? 1 : -1;
+  const bonus = correct && targetBonus ? TARGET_BONUS_CRATES : 0;
+  const nextCargo = Math.max(CRATE_FLOOR, crates + swing + bonus);
   return {
     nextCargo,
-    delta: nextCargo - cargo,
-    targetBonus,
+    delta: nextCargo - crates,
+    targetBonus: bonus,
   };
 };
 
@@ -302,12 +282,22 @@ export const formatShareText = (
       return '⬜';
     }).join('');
   });
+  const culturalCargo = words
+    .map((word) => {
+      const wordProgress = progress.words[word.id];
+      const perfect = STEP_ORDER.every(
+        (step) => wordProgress?.[step] === 'correct'
+      );
+      return perfect ? getCulturalItem(word.countryCode).emoji : '⬜';
+    })
+    .join(' ');
   return [
-    `Mother Tongue #${puzzleNumber} · ${formatCargo(progress.dailyTotal)} cargo`,
+    `Mother Tongue #${puzzleNumber} · ${formatCargo(progress.dailyTotal)} crates`,
     ...rows,
     `${progress.correctSteps}/9 correct · Atlas ${atlas.discovered}/${atlas.total}${
       community ? ` · r/${community}` : ''
     }`,
+    `Cultural cargo: ${culturalCargo}`,
   ].join('\n');
 };
 

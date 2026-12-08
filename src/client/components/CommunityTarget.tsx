@@ -11,21 +11,21 @@ type CommunityTargetProps = {
 
 export const CommunityTarget = ({
   target,
-  title = 'Community target',
+  title = 'Delivery target',
   showHint = true,
   className = '',
 }: CommunityTargetProps) => (
   <div
     className={[
-      'rounded-lg border border-rd-border p-3 dark:border-rd-dark-border',
+      'border-y border-rd-text/20 py-2.5 dark:border-rd-dark-text/20',
       className,
     ].join(' ')}
   >
     <div className="flex items-center justify-between gap-2 text-xs">
-      <span className="font-semibold text-rd-text dark:text-rd-dark-text">
+      <span className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
         {title}: {target.flag} {target.name}
       </span>
-      <span className="font-semibold tabular-nums text-rd-orange">
+      <span className="font-mono text-xs font-semibold tabular-nums text-rd-orange">
         {target.completed ? 'Filled' : `${target.discovered}/${target.total}`}
       </span>
     </div>
@@ -35,10 +35,12 @@ export const CommunityTarget = ({
       label={`${target.name} community target progress`}
     />
     {showHint ? (
-      <p className="mt-1.5 text-xs text-rd-muted dark:text-rd-dark-muted">
+      <p className="mt-1.5 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
         {target.completed
           ? 'The community filled this country.'
-          : `Correct home answers here earn +${target.bonusPercent}% of your cargo.`}
+          : `Home guesses fill it. Correct home answers load +${target.bonusCrates} bonus crate.${
+              target.bonusCrates === 1 ? '' : 's'
+            }`}
       </p>
     ) : null}
   </div>

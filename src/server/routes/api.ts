@@ -2,8 +2,6 @@ import { Hono } from 'hono';
 import { context } from '@devvit/web/server';
 import type {
   AtlasResponse,
-  DecisionRequest,
-  DecisionResponse,
   ErrorResponse,
   FinishResponse,
   GuessRequest,
@@ -15,18 +13,15 @@ import type {
 } from '../../shared/api';
 import { getCountryMeta, getWord } from '../../shared/content';
 import {
-  CARGO_START,
   STEP_ORDER,
-  TARGET_BONUS_PERCENT,
   allAnswered,
-  applyCargoChange,
+  applyCrateChange,
   buildDailyPuzzle,
   countCorrect,
   formatShareText,
   getAnswerField,
   getCountriesProgress,
   getDayKey,
-  getIsGrandBoss,
   getStepAnswer,
   getStepAnswerLabel,
   toDailyWord,
@@ -34,7 +29,6 @@ import {
 import {
   buildDayProgress,
   buildReview,
-  isAwaitingDecision,
   isWordComplete,
 } from '../core/progress';
 import {
@@ -48,7 +42,6 @@ import {
   loadDayState,
   recordFinish,
   saveAnswer,
-  saveDecision,
   type StoredDayState,
 } from '../core/storage';
 import { getDailyTarget } from '../core/target';
@@ -88,7 +81,11 @@ api.get('/init', async (c) => {
   const player = getPlayer();
   if (!player) {
     return c.json<ErrorResponse>(
-      { type: 'error', status: 'error', message: 'Log in to play Mother Tongue.' },
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Log in to play Mother Tongue.',
+      },
       401
     );
   }
@@ -150,7 +147,11 @@ api.post('/guess', async (c) => {
   const player = getPlayer();
   if (!player) {
     return c.json<ErrorResponse>(
-      { type: 'error', status: 'error', message: 'Log in to play Mother Tongue.' },
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Log in to play Mother Tongue.',
+      },
       401
     );
   }
@@ -190,17 +191,6 @@ api.post('/guess', async (c) => {
     );
   }
 
-  if (isAwaitingDecision(puzzle.words, state)) {
-    return c.json<ErrorResponse>(
-      {
-        type: 'error',
-        status: 'error',
-        message: 'Bank or carry your cargo before the next word.',
-      },
-      400
-    );
-  }
-
   const activeWord = puzzle.words[state.wordIndex];
   if (!activeWord || activeWord.id !== entry.id) {
     return c.json<ErrorResponse>(
@@ -214,30 +204,34 @@ api.post('/guess', async (c) => {
   );
   if (!activeStep || activeStep !== body.step) {
     return c.json<ErrorResponse>(
-      { type: 'error', status: 'error', message: 'That checkpoint is closed.' },
+      { type: 'error', status: 'error', message: 'That layover is closed.' },
       400
     );
   }
 
   const atlasState = await getAtlasState();
   const target = await getDailyTarget(dayKey, atlasState.discovered);
-  const isBoss = state.wordIndex === 2;
-  const isGrandBoss = isBoss && getIsGrandBoss(dayKey);
 
   const correct = body.guess.trim() === getStepAnswer(entry, body.step);
-  const cargoChange = applyCargoChange(
+  const crateChange = applyCrateChange(
     state.cargo,
     correct,
-    isBoss,
-    isGrandBoss,
     correct && body.step === 'country' && entry.countryCode === target.code
-      ? TARGET_BONUS_PERCENT
-      : 0
   );
-  const nextCargo = cargoChange.nextCargo;
+  const nextCargo = crateChange.nextCargo;
   const nextCorrectSteps = state.correctSteps + (correct ? 1 : 0);
   const nextAnswers = new Map(state.answers);
   nextAnswers.set(getAnswerField(entry.id, body.step), correct);
+  const wordComplete = isWordComplete(
+    puzzle.words,
+    nextAnswers,
+    state.wordIndex
+  );
+  const advance = wordComplete && state.wordIndex < 2;
+  const nextWordIndex = advance ? state.wordIndex + 1 : state.wordIndex;
+  const nextSettledWords = advance
+    ? state.settledWords + 1
+    : state.settledWords;
 
   await saveAnswer(
     dayKey,
@@ -247,6 +241,8 @@ api.post('/guess', async (c) => {
     correct,
     nextCorrectSteps,
     nextCargo,
+    nextWordIndex,
+    nextSettledWords,
     state.startedAt
   );
 
@@ -265,17 +261,13 @@ api.post('/guess', async (c) => {
     updatedTarget = await getDailyTarget(dayKey, newAtlasState.discovered);
   }
 
-  const wordComplete = isWordComplete(
-    puzzle.words,
-    nextAnswers,
-    state.wordIndex
-  );
-  const awaitingDecision = wordComplete && state.wordIndex < 2;
   const nextState: StoredDayState = {
     ...state,
     answers: nextAnswers,
     correctSteps: nextCorrectSteps,
     cargo: nextCargo,
+    wordIndex: nextWordIndex,
+    settledWords: nextSettledWords,
   };
   const home = getCountryMeta(entry.countryCode);
 
@@ -289,75 +281,15 @@ api.post('/guess', async (c) => {
         ? `${home.flag} ${home.name}`
         : getStepAnswerLabel(entry, body.step),
     note: entry.note,
-    delta: cargoChange.delta,
-    targetBonus: cargoChange.targetBonus,
+    delta: crateChange.delta,
+    targetBonus: crateChange.targetBonus,
     progress: buildDayProgress(puzzle.words, nextState, dayKey),
     country,
     atlas,
     target: updatedTarget,
     wordComplete,
-    awaitingDecision,
+    awaitingDecision: false,
     completed: false,
-  });
-});
-
-api.post('/decide', async (c) => {
-  const player = getPlayer();
-  if (!player) {
-    return c.json<ErrorResponse>(
-      { type: 'error', status: 'error', message: 'Log in to play Mother Tongue.' },
-      401
-    );
-  }
-
-  const body = await c.req.json<DecisionRequest>();
-  if (body.action !== 'bank' && body.action !== 'carry') {
-    return c.json<ErrorResponse>(
-      { type: 'error', status: 'error', message: 'Choose bank or carry.' },
-      400
-    );
-  }
-
-  const dayKey = getDayKeyFromContext();
-  const puzzle = buildDailyPuzzle(dayKey);
-  const state = await loadDayState(dayKey, player.userId);
-
-  if (state.completed || !isAwaitingDecision(puzzle.words, state)) {
-    return c.json<ErrorResponse>(
-      { type: 'error', status: 'error', message: 'No cargo to settle.' },
-      400
-    );
-  }
-
-  const nextBanked =
-    body.action === 'bank' ? state.banked + state.cargo : state.banked;
-  const nextCargo = body.action === 'bank' ? CARGO_START : state.cargo;
-  const nextWordIndex = state.wordIndex + 1;
-  const nextSettledWords = state.settledWords + 1;
-
-  await saveDecision(
-    dayKey,
-    player.userId,
-    nextCargo,
-    nextBanked,
-    nextWordIndex,
-    nextSettledWords
-  );
-
-  const nextState: StoredDayState = {
-    ...state,
-    cargo: nextCargo,
-    banked: nextBanked,
-    wordIndex: nextWordIndex,
-    settledWords: nextSettledWords,
-  };
-  const target = await getDailyTarget(dayKey);
-
-  return c.json<DecisionResponse>({
-    type: 'decision',
-    action: body.action,
-    progress: buildDayProgress(puzzle.words, nextState, dayKey),
-    target,
   });
 });
 
@@ -365,7 +297,11 @@ api.post('/finish', async (c) => {
   const player = getPlayer();
   if (!player) {
     return c.json<ErrorResponse>(
-      { type: 'error', status: 'error', message: 'Log in to play Mother Tongue.' },
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Log in to play Mother Tongue.',
+      },
       401
     );
   }
@@ -376,7 +312,11 @@ api.post('/finish', async (c) => {
 
   if (!allAnswered(puzzle.words, state.answers)) {
     return c.json<ErrorResponse>(
-      { type: 'error', status: 'error', message: 'Finish all three words first.' },
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Finish all three deliveries first.',
+      },
       400
     );
   }
@@ -387,13 +327,13 @@ api.post('/finish', async (c) => {
   let streak: StreakInfo;
 
   if (state.completed) {
-    totalCargo = state.banked;
+    totalCargo = state.cargo;
     [rank, streak] = await Promise.all([
       getRankForUser(dayKey, player.userId),
       getStreak(player.userId),
     ]);
   } else {
-    totalCargo = state.banked + state.cargo;
+    totalCargo = state.cargo;
     const finished = await recordFinish(
       dayKey,
       player.userId,
@@ -410,8 +350,8 @@ api.post('/finish', async (c) => {
     ...state,
     correctSteps,
     completed: true,
-    cargo: 0,
-    banked: totalCargo,
+    cargo: totalCargo,
+    banked: 0,
     wordIndex: 3,
     settledWords: 3,
   };
@@ -428,7 +368,7 @@ api.post('/finish', async (c) => {
     type: 'finish',
     cargo: totalCargo,
     correctSteps,
-    banked: totalCargo,
+    banked: 0,
     rank,
     streak,
     atlas,
@@ -448,10 +388,7 @@ api.post('/finish', async (c) => {
 
 api.get('/atlas', async (c) => {
   const dayKey = getDayKeyFromContext();
-  const [atlasState, stats] = await Promise.all([
-    getAtlasState(),
-    getStats(),
-  ]);
+  const [atlasState, stats] = await Promise.all([getAtlasState(), getStats()]);
   const target = await getDailyTarget(dayKey, atlasState.discovered);
 
   return c.json<AtlasResponse>({

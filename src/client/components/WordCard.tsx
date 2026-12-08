@@ -5,12 +5,12 @@ import type {
   GuessStep,
   WordProgress,
 } from '../../shared/api';
+import { getCulturalItem } from '../../shared/culture';
 import {
-  CARGO_FLOOR,
+  CRATE_FLOOR,
   STEP_ORDER,
-  TARGET_BONUS_PERCENT,
+  TARGET_BONUS_CRATES,
   formatCargo,
-  getCargoMultipliers,
 } from '../../shared/game';
 
 type WordCardProps = {
@@ -24,8 +24,6 @@ type WordCardProps = {
   busy: boolean;
   nextLabel: string;
   cargo: number;
-  isBoss: boolean;
-  isGrandBoss: boolean;
   onGuess: (value: string) => void;
   onNext: () => void;
 };
@@ -42,10 +40,12 @@ const getStepTitle = (step: GuessStep, word: string): string => {
 
 const OptionButton = ({
   label,
+  marker,
   disabled,
   onClick,
 }: {
   label: string;
+  marker: string;
   disabled: boolean;
   onClick: () => void;
 }) => (
@@ -53,9 +53,12 @@ const OptionButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="w-full rounded-lg border border-rd-border bg-rd-card px-3 py-2.5 text-left text-sm font-medium text-rd-text transition-colors hover:bg-rd-subtle disabled:cursor-not-allowed disabled:opacity-50 dark:border-rd-dark-border dark:bg-rd-dark-card dark:text-rd-dark-text dark:hover:bg-rd-dark-subtle"
+    className="group flex w-full items-center gap-3 border-b border-rd-text/20 py-2.5 text-left text-sm font-medium text-rd-text transition-colors hover:text-rd-orange disabled:cursor-not-allowed disabled:opacity-40 dark:border-rd-dark-text/20 dark:text-rd-dark-text"
   >
-    {label}
+    <span className="w-4 shrink-0 font-mono text-[10px] font-bold text-rd-muted group-hover:text-rd-orange dark:text-rd-dark-muted">
+      {marker}
+    </span>
+    <span className="min-w-0">{label}</span>
   </button>
 );
 
@@ -70,8 +73,6 @@ export const WordCard = ({
   busy,
   nextLabel,
   cargo,
-  isBoss,
-  isGrandBoss,
   onGuess,
   onNext,
 }: WordCardProps) => {
@@ -87,13 +88,15 @@ export const WordCard = ({
           ? word.countryOptions
           : [];
 
-  const renderOption = (option: string) => {
+  const renderOption = (option: string, index: number) => {
+    const marker = String.fromCharCode(65 + index);
     if (step === 'country') {
       const country = countryByCode.get(option);
       return (
         <OptionButton
           key={option}
           label={country ? `${country.flag}  ${country.name}` : option}
+          marker={marker}
           disabled={busy}
           onClick={() => onGuess(option)}
         />
@@ -103,6 +106,7 @@ export const WordCard = ({
       <OptionButton
         key={option}
         label={option}
+        marker={marker}
         disabled={busy}
         onClick={() => onGuess(option)}
       />
@@ -111,7 +115,11 @@ export const WordCard = ({
 
   const delta = feedback?.delta ?? 0;
   const targetBonus = feedback?.targetBonus ?? 0;
-  const multipliers = getCargoMultipliers(isBoss, isGrandBoss);
+  const culturalItem =
+    feedback?.step === 'country' ? getCulturalItem(feedback.answer) : null;
+  const culturalDelivered =
+    culturalItem !== null &&
+    STEP_ORDER.every((step) => progress[step] === 'correct');
   const routeSteps = [
     { key: 'origin' as const, label: 'Borrowed from' },
     { key: 'meaning' as const, label: 'Meant' },
@@ -119,142 +127,163 @@ export const WordCard = ({
   ];
 
   return (
-    <div className="rounded-xl border border-rd-border bg-rd-card p-4 dark:border-rd-dark-border dark:bg-rd-dark-card">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-rd-muted dark:text-rd-dark-muted">
-          Word {wordIndex + 1} of {totalWords}
+    <div className="border-t border-rd-text/25 pt-4 dark:border-rd-dark-text/25">
+      <div className="flex items-center justify-between gap-2 border-b border-rd-text/20 pb-2 dark:border-rd-dark-text/20">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
+          Delivery {wordIndex + 1} of {totalWords}
         </span>
-        <div className="flex items-center gap-2">
-          {isBoss ? (
-            <span className="font-semibold text-rd-orange">
-              {isGrandBoss ? 'Grand boss' : 'Boss word'}
-            </span>
-          ) : null}
-          <span className="font-semibold tabular-nums text-rd-text dark:text-rd-dark-text">
-            {formatCargo(cargo)} cargo
+        <span className="font-mono text-sm font-bold tabular-nums text-rd-text dark:text-rd-dark-text">
+          {formatCargo(cargo)}{' '}
+          <span className="font-sans text-[10px] font-semibold uppercase tracking-wide text-rd-muted">
+            crates
           </span>
-        </div>
+        </span>
       </div>
 
-      <h2 className="mt-3 text-3xl font-bold leading-tight text-rd-text dark:text-rd-dark-text">
+      <h2 className="mt-3 font-serif text-4xl font-bold leading-none tracking-tight text-rd-text dark:text-rd-dark-text">
         {word.word}
       </h2>
-      <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
+      <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
         {word.family} · {word.region}
       </p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1 text-xs">
+      <div className="mt-3 grid grid-cols-3 divide-x divide-rd-text/20 border-y border-rd-text/20 dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
         {routeSteps.map((routeStep) => {
           const status = progress[routeStep.key];
           const value = progress.reveals[routeStep.key];
+          const labelTone =
+            status === 'correct'
+              ? 'text-rd-green'
+              : status === 'wrong'
+                ? 'text-rd-red'
+                : 'text-rd-muted dark:text-rd-dark-muted';
+          const mark =
+            status === 'correct' ? '✓' : status === 'wrong' ? '×' : '·';
           return (
-            <span key={routeStep.key} className="flex items-center gap-1">
-              <span
-                className={
-                  status === 'correct'
-                    ? 'text-rd-green'
-                    : status === 'wrong'
-                      ? 'text-rd-red'
-                      : 'text-rd-muted dark:text-rd-dark-muted'
-                }
+            <div
+              key={routeStep.key}
+              className="px-2 py-1.5 first:pl-0 last:pr-0"
+            >
+              <p
+                className={[
+                  'text-[9px] font-bold uppercase tracking-[0.12em]',
+                  labelTone,
+                ].join(' ')}
               >
-                <span className="opacity-70">{routeStep.label}</span>{' '}
-                <span className="font-medium">{value ?? '?'}</span>
-              </span>
-              <span className="text-rd-faint dark:text-rd-dark-faint">→</span>
-            </span>
+                {routeStep.label} {mark}
+              </p>
+              <p className="mt-0.5 font-serif text-xs font-semibold leading-tight text-rd-text dark:text-rd-dark-text">
+                {value ?? '?'}
+              </p>
+            </div>
           );
         })}
-        <span className="font-medium text-rd-text dark:text-rd-dark-text">
-          English
-        </span>
       </div>
+      <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
+        → English
+      </p>
 
       {feedback ? (
         <div
           className={[
-            'mt-4 rounded-lg border-l-4 p-3',
-            feedback.correct
-              ? 'border-rd-green bg-rd-green/5'
-              : 'border-rd-red bg-rd-red/5',
+            'mt-4 border-t-2 pt-3',
+            feedback.correct ? 'border-rd-green' : 'border-rd-red',
           ].join(' ')}
           aria-live="polite"
         >
-          <p className="text-sm font-semibold text-rd-text dark:text-rd-dark-text">
+          <p className="font-serif text-base font-bold text-rd-text dark:text-rd-dark-text">
             {feedback.correct ? 'Correct' : 'Not quite'} —{' '}
             {feedback.answerLabel}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-rd-muted dark:text-rd-dark-muted">
             {feedback.note}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] font-semibold">
             <span
               className={feedback.correct ? 'text-rd-green' : 'text-rd-red'}
             >
               {delta > 0 ? '+' : ''}
-              {formatCargo(delta)} cargo
+              {formatCargo(delta)} crate{Math.abs(delta) === 1 ? '' : 's'}
             </span>
             {targetBonus > 0 ? (
               <span className="text-rd-orange">
-                +{formatCargo(targetBonus)} target bonus
+                +{targetBonus} bonus crate{targetBonus === 1 ? '' : 's'}
               </span>
             ) : null}
             {feedback.country ? (
-              <span className="text-rd-muted dark:text-rd-dark-muted">
+              <span className="font-sans text-rd-muted dark:text-rd-dark-muted">
                 Atlas thread {feedback.correct ? 'found' : 'explored'} ·{' '}
                 {feedback.country.flag} {feedback.country.name}{' '}
                 {feedback.country.discovered}/{feedback.country.total}
               </span>
             ) : null}
           </div>
+          {culturalItem ? (
+            <div className="mt-2 flex items-center gap-2 border-t border-rd-text/20 pt-2 text-[11px] dark:border-rd-dark-text/20">
+              <span className="text-base" aria-hidden="true">
+                {culturalItem.emoji}
+              </span>
+              <span className="font-serif font-semibold text-rd-text dark:text-rd-dark-text">
+                {culturalItem.name}
+              </span>
+              <span
+                className={
+                  culturalDelivered
+                    ? 'ml-auto shrink-0 font-mono text-[10px] font-bold uppercase text-rd-green'
+                    : 'ml-auto shrink-0 font-mono text-[10px] font-bold uppercase text-rd-muted dark:text-rd-dark-muted'
+                }
+              >
+                {culturalDelivered ? 'Delivered' : 'Left behind'}
+              </span>
+            </div>
+          ) : null}
           <button
             type="button"
             onClick={onNext}
             disabled={busy}
-            className="mt-3 w-full rounded-full bg-rd-orange px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rd-orange-hover disabled:opacity-50"
+            className="mt-3 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white disabled:opacity-50 dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
           >
             {nextLabel}
           </button>
         </div>
       ) : step ? (
         <div className="mt-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-rd-muted dark:text-rd-dark-muted">
-            Checkpoint {STEP_ORDER.indexOf(step) + 1} of 3
+          <p className="font-serif text-xs italic text-rd-muted dark:text-rd-dark-muted">
+            Layover {STEP_ORDER.indexOf(step) + 1} of 3
           </p>
-          <p className="mt-0.5 text-sm font-semibold text-rd-text dark:text-rd-dark-text">
+          <p className="mt-1 font-serif text-lg font-bold leading-snug text-rd-text dark:text-rd-dark-text">
             {getStepTitle(step, word.word)}
           </p>
           <div
             className={[
-              'mt-2 grid gap-2',
+              'mt-2 grid gap-x-4',
               step === 'country' ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1',
             ].join(' ')}
           >
             {options.map(renderOption)}
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold">
-            <span className="rounded-full bg-rd-green/10 px-2 py-0.5 text-rd-green">
-              ✓ ×{multipliers.gain}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px]">
+            <span className="font-mono font-bold text-rd-green">
+              ✓ +1 crate
             </span>
-            <span className="rounded-full bg-rd-red/10 px-2 py-0.5 text-rd-red">
-              ✗ ×{multipliers.loss}
-            </span>
+            <span className="text-rd-faint">/</span>
+            <span className="font-mono font-bold text-rd-red">✗ −1 crate</span>
             <span className="text-rd-muted dark:text-rd-dark-muted">
-              min {CARGO_FLOOR}
+              floor {CRATE_FLOOR}
             </span>
             {step === 'country' ? (
-              <span className="rounded-full bg-rd-orange/10 px-2 py-0.5 text-rd-orange">
-                target +{TARGET_BONUS_PERCENT}%
+              <span className="font-mono font-bold text-rd-orange">
+                target +{TARGET_BONUS_CRATES} crate
               </span>
             ) : null}
           </div>
-          <p className="mt-1 text-center text-[11px] text-rd-muted dark:text-rd-dark-muted">
+          <p className="mt-1 text-center font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
             Misses still show the answer.
           </p>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-rd-muted dark:text-rd-dark-muted">
-          All checkpoints answered.
+        <p className="mt-4 font-serif text-sm italic text-rd-muted dark:text-rd-dark-muted">
+          All layovers cleared.
         </p>
       )}
     </div>

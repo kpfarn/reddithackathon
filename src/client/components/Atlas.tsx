@@ -39,7 +39,7 @@ const CountryRow = ({ country }: { country: CountryProgress }) => {
 
   return (
     <div
-      className="rounded-lg border border-rd-border px-2.5 py-2 dark:border-rd-dark-border"
+      className="border-b border-rd-text/15 py-2 dark:border-rd-dark-text/15"
       title={country.threads
         .map(
           (thread) =>
@@ -85,10 +85,10 @@ export const AtlasProgress = ({ atlas }: { atlas: AtlasSummary }) => {
   return (
     <div>
       <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-rd-muted dark:text-rd-dark-muted">
+        <span className="font-serif text-xs font-bold text-rd-muted dark:text-rd-dark-muted">
           Community atlas
         </span>
-        <span className="font-semibold tabular-nums text-rd-text dark:text-rd-dark-text">
+        <span className="font-mono text-xs font-semibold tabular-nums text-rd-text dark:text-rd-dark-text">
           {atlas.discovered}/{atlas.total} threads
         </span>
       </div>
@@ -111,11 +111,11 @@ export const Atlas = ({
   showHeader = true,
 }: AtlasProps) => {
   return (
-    <div className="rounded-xl border border-rd-border bg-rd-card p-4 dark:border-rd-dark-border dark:bg-rd-dark-card">
+    <div className="border border-rd-text/30 bg-rd-bg p-4 dark:border-rd-dark-text/30 dark:bg-rd-dark-bg">
       {showHeader ? (
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-rd-text dark:text-rd-dark-text">
+            <h2 className="font-serif text-xl font-bold text-rd-text dark:text-rd-dark-text">
               Community atlas
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-rd-muted dark:text-rd-dark-muted">
@@ -127,7 +127,7 @@ export const Atlas = ({
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 rounded-full border border-rd-border px-3 py-1.5 text-xs font-semibold text-rd-text hover:bg-rd-subtle dark:border-rd-dark-border dark:text-rd-dark-text dark:hover:bg-rd-dark-subtle"
+              className="shrink-0 border border-rd-text/40 px-3 py-1.5 text-xs font-semibold text-rd-text hover:text-rd-orange dark:border-rd-dark-text/40 dark:text-rd-dark-text"
             >
               Close
             </button>
@@ -140,7 +140,7 @@ export const Atlas = ({
       </div>
 
       <div className="mt-3">
-        <CommunityTarget target={target} title="Target" />
+        <CommunityTarget target={target} />
       </div>
 
       <div className="mt-4 space-y-3">
@@ -151,7 +151,7 @@ export const Atlas = ({
           if (regionCountries.length === 0) return null;
           return (
             <section key={region}>
-              <h3 className="text-xs font-semibold text-rd-muted dark:text-rd-dark-muted">
+              <h3 className="font-serif text-xs font-bold text-rd-muted dark:text-rd-dark-muted">
                 {region}
               </h3>
               <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -164,12 +164,12 @@ export const Atlas = ({
         })}
       </div>
 
-      <div className="mt-4 rounded-lg border border-rd-border p-3 dark:border-rd-dark-border">
+      <div className="mt-4 border-y border-rd-text/20 py-3 dark:border-rd-dark-text/20">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <h3 className="font-semibold text-rd-text dark:text-rd-dark-text">
+          <h3 className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
             Recent discoveries
           </h3>
-          <span className="tabular-nums text-rd-muted dark:text-rd-dark-muted">
+          <span className="font-mono tabular-nums text-rd-muted dark:text-rd-dark-muted">
             {stats.players} players
           </span>
         </div>
@@ -197,7 +197,7 @@ export const Atlas = ({
         )}
       </div>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-rd-muted dark:text-rd-dark-muted">
+      <p className="mt-3 font-serif text-[11px] italic leading-relaxed text-rd-muted dark:text-rd-dark-muted">
         The atlas is shared by this community and persists across days.
       </p>
     </div>

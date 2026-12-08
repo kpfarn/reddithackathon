@@ -10,9 +10,13 @@ import {
   getCountryMeta,
   type WordEntry,
 } from '../../shared/content';
-import { getAnswerField, getPreviousDayKey } from '../../shared/game';
+import {
+  getAnswerField,
+  getPreviousDayKey,
+  CRATE_START,
+} from '../../shared/game';
 
-const KEY_PREFIX = 'mt2';
+const KEY_PREFIX = 'mt4';
 const MAP_THREADS_KEY = `${KEY_PREFIX}:map:threads`;
 const MAP_RECENT_KEY = `${KEY_PREFIX}:map:recent`;
 const STATS_PLAYERS_KEY = `${KEY_PREFIX}:stats:players`;
@@ -24,7 +28,8 @@ const dayUserKey = (dayKey: string, userId: string): string =>
 const leaderboardKey = (dayKey: string): string =>
   `${KEY_PREFIX}:day:${dayKey}:leaderboard`;
 
-const namesKey = (dayKey: string): string => `${KEY_PREFIX}:day:${dayKey}:names`;
+const namesKey = (dayKey: string): string =>
+  `${KEY_PREFIX}:day:${dayKey}:names`;
 
 const streakKey = (userId: string): string =>
   `${KEY_PREFIX}:user:${userId}:streak`;
@@ -60,7 +65,7 @@ export const loadDayState = async (
   return {
     answers,
     correctSteps: Number(hash.score ?? 0),
-    cargo: Number(hash.cargo ?? 100),
+    cargo: Number(hash.cargo ?? CRATE_START),
     banked: Number(hash.banked ?? 0),
     wordIndex: Number(hash.wordIndex ?? 0),
     settledWords: Number(hash.settledWords ?? 0),
@@ -78,12 +83,16 @@ export const saveAnswer = async (
   correct: boolean,
   correctSteps: number,
   cargo: number,
+  wordIndex: number,
+  settledWords: number,
   startedAt: number | null
 ): Promise<void> => {
   const values: Record<string, string> = {
     [getAnswerField(wordId, step)]: correct ? '1' : '0',
     score: String(correctSteps),
     cargo: String(cargo),
+    wordIndex: String(wordIndex),
+    settledWords: String(settledWords),
   };
   if (startedAt === null) values.started = String(Date.now());
   const key = dayUserKey(dayKey, userId);
@@ -304,8 +313,8 @@ export const recordFinish = async (
   await redis.hSet(dayUserKey(dayKey, userId), {
     completed: '1',
     finished: String(Date.now()),
-    cargo: '0',
-    banked: String(totalCargo),
+    cargo: String(totalCargo),
+    banked: '0',
     wordIndex: '3',
     settledWords: '3',
   });
