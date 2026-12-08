@@ -6,11 +6,8 @@ import type {
   WordProgress,
 } from '../../shared/api';
 import { getCulturalItem } from '../../shared/culture';
-import {
-  STEP_ORDER,
-  TARGET_BONUS_CRATES,
-  formatCargo,
-} from '../../shared/game';
+import { TARGET_BONUS_CRATES } from '../../shared/crates';
+import { STEP_ORDER, formatCargo } from '../../shared/ui';
 
 type WordCardProps = {
   word: DailyWord;
@@ -265,7 +262,7 @@ export const WordCard = ({
             type="button"
             onClick={onNext}
             disabled={busy}
-            className="mt-3 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white disabled:opacity-50 dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
+            className="mt-3 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white disabled:opacity-50 dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
           >
             {nextLabel}
           </button>

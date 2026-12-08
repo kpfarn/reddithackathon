@@ -410,3 +410,21 @@ export const recordFinish = async (
 };
 
 export const getRankForUser = getRank;
+
+const commentedKey = (dayKey: string, userId: string): string =>
+  `${KEY_PREFIX}:day:${dayKey}:user:${userId}:commented`;
+
+export const hasCommented = async (
+  dayKey: string,
+  userId: string
+): Promise<boolean> => (await redis.get(commentedKey(dayKey, userId))) === '1';
+
+export const markCommented = async (
+  dayKey: string,
+  userId: string
+): Promise<void> => {
+  const key = commentedKey(dayKey, userId);
+  await redis.set(key, '1', {
+    expiration: new Date(Date.now() + 30 * 86_400_000),
+  });
+};

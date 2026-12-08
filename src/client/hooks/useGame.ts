@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type {
   AtlasResponse,
+  CommentResponse,
   DecisionAction,
   DecisionResponse,
   ErrorResponse,
@@ -16,6 +17,7 @@ export const useGame = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [commented, setCommented] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -200,6 +202,36 @@ export const useGame = () => {
     }
   }, []);
 
+  const comment = useCallback(async (): Promise<CommentResponse | null> => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const response = await fetch('/api/comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const payload: CommentResponse | ErrorResponse = await response.json();
+      if (!response.ok || payload.type !== 'comment') {
+        setNotice(
+          payload.type === 'error'
+            ? payload.message
+            : 'Could not post to the daily thread.'
+        );
+        return null;
+      }
+
+      setCommented(true);
+      return payload;
+    } catch (commentError) {
+      console.error('Mother Tongue comment failed', commentError);
+      setNotice('Could not post to the daily thread. Try again.');
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   const refreshAtlas = useCallback(async () => {
     try {
       const response = await fetch('/api/atlas');
@@ -232,6 +264,8 @@ export const useGame = () => {
     guess,
     decide,
     finish,
+    comment,
+    commented,
     refreshAtlas,
     reload: load,
   } as const;

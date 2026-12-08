@@ -9,7 +9,7 @@
 import { BASE_WORDS } from './baseWords';
 import { EXTRA_WORDS } from './extraWords';
 
-export type Region = 'Americas' | 'Europe' | 'Africa' | 'Asia' | 'Oceania';
+import type { Region } from './regions';
 
 export type CountryMeta = {
   code: string;
@@ -36,14 +36,6 @@ export type CountryContent = CountryMeta & {
     wordCount: number;
   }[];
 };
-
-export const REGION_ORDER: Region[] = [
-  'Americas',
-  'Europe',
-  'Africa',
-  'Asia',
-  'Oceania',
-];
 
 export const COUNTRY_LIST: CountryMeta[] = [
   // Americas

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { navigateTo } from '@devvit/web/client';
 import type { FinishResponse } from '../../shared/api';
 import { getCulturalItem } from '../../shared/culture';
-import { STEP_ORDER, formatCargo, getAtlasPercent } from '../../shared/game';
+import { STEP_ORDER, formatCargo, getAtlasPercent } from '../../shared/ui';
 import { AtlasProgress } from './Atlas';
 import { CommunityTarget } from './CommunityTarget';
 
@@ -11,6 +11,9 @@ type ResultsProps = {
   puzzleNumber: number;
   username: string;
   onShare: () => void;
+  onComment: () => void;
+  commented: boolean;
+  commenting: boolean;
   onOpenAtlas: () => void;
 };
 
@@ -40,6 +43,9 @@ export const Results = ({
   puzzleNumber,
   username,
   onShare,
+  onComment,
+  commented,
+  commenting,
   onOpenAtlas,
 }: ResultsProps) => {
   const percent = getAtlasPercent(result.atlas);
@@ -78,59 +84,105 @@ export const Results = ({
         </div>
       </div>
 
-      <div className="mt-3 border-y border-rd-text/20 py-3 dark:border-rd-dark-text/20">
-        <div className="flex items-center justify-between gap-2 text-xs">
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={onShare}
+          className="bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
+        >
+          Share result
+        </button>
+        <button
+          type="button"
+          onClick={onComment}
+          disabled={commented || commenting}
+          className={[
+            'border px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+            commented
+              ? 'border-rd-green/50 text-rd-green'
+              : 'border-rd-text/40 text-rd-text hover:border-rd-orange hover:text-rd-orange dark:border-rd-dark-text/40 dark:text-rd-dark-text',
+          ].join(' ')}
+        >
+          {commented
+            ? '✓ Posted to daily thread'
+            : commenting
+              ? 'Posting…'
+              : 'Add to daily thread'}
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={onOpenAtlas}
+        className="mt-2 text-xs font-semibold text-rd-blue underline decoration-dotted underline-offset-4 hover:text-rd-orange"
+      >
+        Open atlas
+      </button>
+
+      <div className="mt-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
-            Cultural deliveries
+            Your route
           </h3>
-          <span
-            className={
-              deliveredItems === result.review.length
-                ? 'font-mono font-bold text-rd-green'
-                : 'font-mono font-bold text-rd-orange'
-            }
-          >
-            {deliveredItems}/{result.review.length} delivered
+          <span className="font-mono text-[10px] text-rd-muted dark:text-rd-dark-muted">
+            {deliveredItems}/{result.review.length} perfect · Collection{' '}
+            {result.collection.collected.length}/{result.collection.total}
           </span>
         </div>
-        <p className="mt-1 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
-          Small celebrations from each word’s home country. Perfect routes
-          deliver them.
-        </p>
-        <p className="mt-1 font-mono text-[10px] text-rd-muted dark:text-rd-dark-muted">
-          {`Collection ${result.collection.collected.length}/${result.collection.total}`}
-        </p>
-        <div className="mt-2 grid grid-cols-1 divide-y divide-rd-text/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-rd-dark-text/20">
+        <div className="mt-1.5 divide-y divide-rd-text/20 border-y border-rd-text/20 dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
           {result.review.map((word) => {
-            const delivered = STEP_ORDER.every(
+            const correct = STEP_ORDER.filter(
               (step) => word.progress[step] === 'correct'
-            );
+            ).length;
             const item = getCulturalItem(word.countryCode);
             return (
-              <div
-                key={word.word}
-                className="flex items-start gap-2 py-2 sm:px-2.5 sm:py-0 sm:first:pl-0 sm:last:pr-0"
-              >
-                <span className="text-xl" aria-hidden="true">
-                  {item.emoji}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
-                    {item.name}
+              <div key={word.word} className="px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-serif text-base font-bold text-rd-text dark:text-rd-dark-text">
+                    {word.word}
                   </p>
-                  <p className="mt-0.5 text-[10px] text-rd-muted dark:text-rd-dark-muted">
-                    {word.flag} {word.countryName} · “{word.word}”
-                  </p>
+                  <span
+                    className={
+                      correct === 3
+                        ? 'font-mono text-xs font-bold text-rd-green'
+                        : 'font-mono text-xs font-bold text-rd-orange'
+                    }
+                  >
+                    {correct}/3
+                  </span>
                 </div>
-                <span
-                  className={
-                    delivered
-                      ? 'ml-auto shrink-0 font-mono text-[9px] font-bold uppercase tracking-wide text-rd-green'
-                      : 'ml-auto shrink-0 font-mono text-[9px] font-bold uppercase tracking-wide text-rd-muted dark:text-rd-dark-muted'
+                <p className="mt-0.5 text-xs text-rd-muted dark:text-rd-dark-muted">
+                  {word.language} · literally “{word.literal}” · {word.flag}{' '}
+                  {word.countryName}
+                </p>
+                <div className="mt-1 flex items-center gap-1.5 text-xs">
+                  <span aria-hidden="true">{item.emoji}</span>
+                  <span className="font-serif font-semibold text-rd-text dark:text-rd-dark-text">
+                    {item.name}
+                  </span>
+                  <span
+                    className={
+                      correct === 3
+                        ? 'ml-auto font-mono text-[9px] font-bold uppercase tracking-wide text-rd-green'
+                        : 'ml-auto font-mono text-[9px] font-bold uppercase tracking-wide text-rd-muted dark:text-rd-dark-muted'
+                    }
+                  >
+                    {correct === 3 ? 'Delivered' : 'Left behind'}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
+                  {word.note}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigateTo(
+                      `https://www.etymonline.com/word/${encodeURIComponent(word.word)}`
+                    )
                   }
+                  className="mt-1 text-xs font-semibold text-rd-blue underline decoration-dotted underline-offset-4 hover:text-rd-orange"
                 >
-                  {delivered ? 'Delivered' : 'Left behind'}
-                </span>
+                  Etymonline
+                </button>
               </div>
             );
           })}
@@ -154,72 +206,6 @@ export const Results = ({
             ? 'The atlas is empty. The first thread is yours.'
             : `${percent}% of the language threads in this bank have been found by this community.`}
         </p>
-      </div>
-
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <button
-          type="button"
-          onClick={onShare}
-          className="bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
-        >
-          Share result
-        </button>
-        <button
-          type="button"
-          onClick={onOpenAtlas}
-          className="border border-rd-text/40 px-4 py-2.5 text-sm font-semibold text-rd-text transition-colors hover:border-rd-orange hover:text-rd-orange dark:border-rd-dark-text/40 dark:text-rd-dark-text"
-        >
-          Open atlas
-        </button>
-      </div>
-
-      <div className="mt-4">
-        <h3 className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
-          Your route
-        </h3>
-        <div className="mt-1.5 divide-y divide-rd-text/20 border-y border-rd-text/20 dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
-          {result.review.map((word) => {
-            const correct = STEP_ORDER.filter(
-              (step) => word.progress[step] === 'correct'
-            ).length;
-            return (
-              <div key={word.word} className="px-3 py-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-serif text-base font-bold text-rd-text dark:text-rd-dark-text">
-                    {word.word}
-                  </p>
-                  <span
-                    className={
-                      correct === 3
-                        ? 'font-mono text-xs font-bold text-rd-green'
-                        : 'font-mono text-xs font-bold text-rd-orange'
-                    }
-                  >
-                    {correct}/3
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-rd-muted dark:text-rd-dark-muted">
-                  {word.language} · literally “{word.literal}” · {word.flag}{' '}
-                  {word.countryName}
-                </p>
-                <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
-                  {word.note}
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigateTo(
-                      `https://www.etymonline.com/word/${encodeURIComponent(word.word)}`
-                    )
-                  }
-                  className="mt-1 text-xs font-semibold text-rd-blue underline decoration-dotted underline-offset-4 hover:text-rd-orange"
-                >
-                  Etymonline
-                </button>
-              </div>
-            );
-          })}
-        </div>
       </div>
 
       <div className="mt-4">

@@ -1,20 +1,27 @@
 import {
   COUNTRIES,
-  REGION_ORDER,
   TOTAL_THREADS,
   WORDS,
   getCountryMeta,
   type WordEntry,
 } from './content';
+import { REGION_ORDER } from './regions';
 import { getCulturalItem } from './culture';
 import type {
   AtlasSummary,
-  AtlasTarget,
   CountryProgress,
   DailyWord,
   DayProgress,
   GuessStep,
 } from './api';
+import { STEP_ORDER, formatCargo } from './ui';
+export {
+  STEP_ORDER,
+  formatCargo,
+  getAtlasPercent,
+  getCountryPercent,
+  getTargetPercent,
+} from './ui';
 
 const MS_PER_DAY = 86_400_000;
 const LAUNCH_DAY = '2026-12-05';
@@ -28,11 +35,6 @@ export {
   getFlightRisk,
 } from './crates';
 export type { CrateChange, FlightRisk } from './crates';
-
-export const formatCargo = (value: number): string =>
-  Math.round(value).toLocaleString('en-US');
-
-export const STEP_ORDER: GuessStep[] = ['origin', 'meaning', 'country'];
 
 export const getDayKey = (date = new Date()): string =>
   date.toISOString().slice(0, 10);
@@ -278,21 +280,6 @@ export const formatShareText = (
     }`,
     `Cultural cargo: ${culturalCargo}`,
   ].join('\n');
-};
-
-export const getAtlasPercent = (atlas: AtlasSummary): number => {
-  if (atlas.total === 0) return 0;
-  return Math.round((atlas.discovered / atlas.total) * 100);
-};
-
-export const getCountryPercent = (country: CountryProgress): number => {
-  if (country.total === 0) return 0;
-  return Math.round((country.discovered / country.total) * 100);
-};
-
-export const getTargetPercent = (target: AtlasTarget): number => {
-  if (target.total === 0) return 0;
-  return Math.round((target.discovered / target.total) * 100);
 };
 
 export const TOTAL_ATLAS_THREADS = TOTAL_THREADS;

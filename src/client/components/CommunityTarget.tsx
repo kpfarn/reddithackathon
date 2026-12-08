@@ -1,5 +1,5 @@
 import type { AtlasTarget } from '../../shared/api';
-import { getTargetPercent } from '../../shared/game';
+import { getTargetPercent } from '../../shared/ui';
 import { ProgressBar } from './ProgressBar';
 
 type CommunityTargetProps = {
@@ -34,7 +34,7 @@ export const CommunityTarget = ({
           </span>
         </div>
         <p className="mt-1.5 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
-          Revealed on the country layover, so it cannot spoil the language.
+          Revealed on the home layover, so it cannot spoil the language.
         </p>
       </div>
     );

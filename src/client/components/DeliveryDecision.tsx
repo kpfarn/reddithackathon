@@ -48,15 +48,15 @@ export const DeliveryDecision = ({
         type="button"
         onClick={onFly}
         disabled={busy}
-        className="group bg-rd-orange p-3 text-left text-white transition-colors hover:bg-rd-orange-hover disabled:cursor-not-allowed disabled:opacity-50"
+        className="group bg-rd-orange p-3 text-left text-white transition-colors hover:bg-rd-orange-hover disabled:cursor-not-allowed disabled:opacity-50 dark:text-rd-dark-bg"
       >
-        <span className="block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-white/70">
+        <span className="block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-white/70 dark:text-rd-dark-bg/70">
           Risk
         </span>
         <span className="mt-1 block font-serif text-lg font-bold">
           Fly on with {cargo}
         </span>
-        <span className="mt-0.5 block text-[11px] font-medium text-white/80">
+        <span className="mt-0.5 block text-[11px] font-medium text-white/80 dark:text-rd-dark-bg/80">
           Double stakes. Perfect flight +1.
           {banked > 0 ? ' Risk 1 banked crate.' : ''}
         </span>

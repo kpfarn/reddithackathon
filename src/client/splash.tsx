@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, requestExpandedMode } from '@devvit/web/client';
 import type { ErrorResponse, TeaserResponse } from '../shared/api';
-import { getAtlasPercent } from '../shared/game';
+import { getAtlasPercent } from '../shared/ui';
 import { CargoJourney } from './components/CargoJourney';
 import { ProgressBar } from './components/ProgressBar';
 
@@ -84,7 +84,7 @@ const Splash = () => {
             </span>
           </div>
           <p className="mt-1 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
-            Revealed on the country layover.
+            Revealed on the home layover.
           </p>
         </div>
       ) : null}
@@ -114,7 +114,7 @@ const Splash = () => {
       <button
         type="button"
         onClick={(event) => requestExpandedMode(event.nativeEvent, 'game')}
-        className="mt-4 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
+        className="mt-4 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
       >
         Play today’s 2 words
       </button>

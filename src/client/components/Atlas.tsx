@@ -1,4 +1,4 @@
-import { REGION_ORDER } from '../../shared/content';
+import { REGION_ORDER } from '../../shared/regions';
 import type {
   AtlasSummary,
   AtlasTarget,
@@ -7,7 +7,7 @@ import type {
   CountryThread,
 } from '../../shared/api';
 import { getCulturalItem } from '../../shared/culture';
-import { getAtlasPercent } from '../../shared/game';
+import { getAtlasPercent } from '../../shared/ui';
 import { CommunityTarget } from './CommunityTarget';
 import { ProgressBar } from './ProgressBar';
 

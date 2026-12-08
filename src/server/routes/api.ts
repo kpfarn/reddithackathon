@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
-import { context } from '@devvit/web/server';
+import { context, reddit } from '@devvit/web/server';
 import type {
   AtlasResponse,
+  CommentResponse,
   DecisionRequest,
   DecisionResponse,
   ErrorResponse,
@@ -43,6 +44,7 @@ import {
   getAtlasSummary,
   getCollectionSummary,
   getLeaderboard,
+  hasCommented,
   getRankForUser,
   getStats,
   recordDecision,
@@ -50,6 +52,7 @@ import {
   recordStart,
   getStreak,
   loadDayState,
+  markCommented,
   recordFinish,
   saveAnswer,
   saveDecision,
@@ -492,6 +495,84 @@ api.post('/finish', async (c) => {
     leaderboard,
     review,
     stats,
+  });
+});
+
+api.post('/comment', async (c) => {
+  const player = getPlayer();
+  if (!player) {
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Log in to post your result.',
+      },
+      401
+    );
+  }
+
+  const dayKey = getDayKeyFromContext();
+  const puzzle = buildDailyPuzzle(dayKey);
+  const state = await loadDayState(dayKey, player.userId);
+
+  if (!state.completed) {
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Finish the route before posting it.',
+      },
+      400
+    );
+  }
+
+  if (await hasCommented(dayKey, player.userId)) {
+    return c.json<CommentResponse>({
+      type: 'comment',
+      status: 'already',
+      message: 'Your result is already in the daily thread.',
+    });
+  }
+
+  const postId = context.postId;
+  if (!postId) {
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message: 'This route is not attached to a post.',
+      },
+      400
+    );
+  }
+
+  const atlas = await getAtlasSummary();
+  const progress = buildDayProgress(puzzle.words, state);
+  const text = formatShareText(
+    puzzle.puzzleNumber,
+    puzzle.words,
+    progress,
+    atlas,
+    context.subredditName
+  );
+
+  try {
+    await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+  } catch (commentError) {
+    console.error('Mother Tongue user comment failed', commentError);
+    await reddit.submitComment({
+      id: postId,
+      text: `u/${player.username}\n\n${text}`,
+      runAs: 'APP',
+    });
+  }
+
+  await markCommented(dayKey, player.userId);
+
+  return c.json<CommentResponse>({
+    type: 'comment',
+    status: 'posted',
+    message: 'Your result is in the daily thread.',
   });
 });
 

@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-rd-orange: #d9552f;
-  --color-rd-orange-hover: #b84424;
+  --color-rd-orange: #b84424;
+  --color-rd-orange-hover: #9e351d;
   --color-rd-blue: #2b6d86;
   --color-rd-green: #2f7d5c;
   --color-rd-red: #b23a2e;
@@ -13,7 +13,7 @@
   --color-rd-border: #c9c2b2;
   --color-rd-text: #162e33;
   --color-rd-muted: #5f6f6b;
-  --color-rd-faint: #8c9893;
+  --color-rd-faint: #6f7c77;
 
   --color-rd-dark-bg: #101f22;
   --color-rd-dark-card: #101f22;
@@ -33,6 +33,16 @@
     monospace;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-rd-orange: #ff9a7a;
+    --color-rd-orange-hover: #ffb599;
+    --color-rd-blue: #8ecbe8;
+    --color-rd-green: #86d6aa;
+    --color-rd-red: #ff9b8a;
+  }
+}
+
 @layer base {
   html,
   body,
@@ -50,7 +60,7 @@
   }
 
   ::selection {
-    background-color: var(--color-rd-orange);
+    background-color: var(--color-rd-text);
     color: var(--color-rd-bg);
   }
 

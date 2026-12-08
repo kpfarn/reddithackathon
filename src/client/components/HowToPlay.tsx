@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { CRATE_FLOOR, TARGET_BONUS_CRATES } from '../../shared/game';
+import { CRATE_FLOOR, TARGET_BONUS_CRATES } from '../../shared/crates';
 import { CargoJourney } from './CargoJourney';
 
 type HowToPlayProps = {
@@ -72,7 +72,7 @@ export const HowToPlay = ({ onClose }: HowToPlayProps) => {
           </div>
 
           <div className="mt-3 overflow-hidden border border-rd-text/30 dark:border-rd-dark-text/30">
-            <CargoJourney detailed word="umbrella" />
+            <CargoJourney word="umbrella" />
           </div>
 
           <ol className="mt-3 divide-y divide-rd-text/20 border-y border-rd-text/20 text-xs dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
@@ -95,8 +95,8 @@ export const HowToPlay = ({ onClose }: HowToPlayProps) => {
           </ol>
 
           <p className="mt-2 font-serif text-[11px] italic leading-relaxed text-rd-muted dark:text-rd-dark-muted">
-            The target stays sealed until the country layover. Fly on doubles
-            the next delivery, risks 1 banked crate, and pays +1 for a perfect
+            The target stays sealed until the home layover. Fly on doubles the
+            next delivery, risks 1 banked crate, and pays +1 for a perfect
             flight. Crates never go below {CRATE_FLOOR}. Perfect words bring a
             small celebration and a collection stamp.
           </p>
@@ -104,7 +104,7 @@ export const HowToPlay = ({ onClose }: HowToPlayProps) => {
           <button
             type="button"
             onClick={onClose}
-            className="mt-3 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
+            className="mt-3 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
           >
             Got it
           </button>

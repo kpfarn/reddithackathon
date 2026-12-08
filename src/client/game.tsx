@@ -1,14 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import './index.css';
 
-import {
-  StrictMode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, showShareSheet, showToast } from '@devvit/web/client';
 import type {
@@ -20,7 +13,7 @@ import type {
   InitResponse,
   WordProgress,
 } from '../shared/api';
-import { STEP_ORDER, formatCargo } from '../shared/game';
+import { STEP_ORDER, formatCargo } from '../shared/ui';
 import { Atlas } from './components/Atlas';
 import { CommunityTarget } from './components/CommunityTarget';
 import { DeliveryDecision } from './components/DeliveryDecision';
@@ -29,7 +22,6 @@ import { HowToPlay } from './components/HowToPlay';
 import { Results } from './components/Results';
 import { WordCard } from './components/WordCard';
 import { useGame } from './hooks/useGame';
-import { hasSeenHowToPlay, markHowToPlaySeen } from './howToPlay';
 
 type ActiveStep = {
   word: DailyWord;
@@ -95,7 +87,7 @@ const ErrorCard = ({
     <button
       type="button"
       onClick={onRetry}
-      className="mt-3 bg-rd-text px-4 py-2 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
+      className="mt-3 bg-rd-text px-4 py-2 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
     >
       Try again
     </button>
@@ -113,13 +105,15 @@ const GameApp = () => {
     guess,
     decide,
     finish,
+    comment,
+    commented,
     refreshAtlas,
     reload,
   } = useGame();
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [result, setResult] = useState<FinishResponse | null>(null);
   const [atlasOpen, setAtlasOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(() => !hasSeenHowToPlay());
+  const [helpOpen, setHelpOpen] = useState(false);
   const requestedFinish = useRef(false);
 
   const active = useMemo(() => (data ? findActiveStep(data) : null), [data]);
@@ -189,10 +183,10 @@ const GameApp = () => {
     void refreshAtlas();
   };
 
-  const closeHelp = useCallback(() => {
-    markHowToPlaySeen();
-    setHelpOpen(false);
-  }, []);
+  const handleComment = async () => {
+    const response = await comment();
+    if (response) showToast(response.message);
+  };
 
   const handleShare = async () => {
     if (!result) return;
@@ -361,6 +355,9 @@ const GameApp = () => {
             puzzleNumber={data.puzzleNumber}
             username={data.username}
             onShare={() => void handleShare()}
+            onComment={() => void handleComment()}
+            commented={commented}
+            commenting={busy}
             onOpenAtlas={openAtlas}
           />
         ) : feedback ? (
@@ -415,7 +412,7 @@ const GameApp = () => {
             <button
               type="button"
               onClick={() => void handleFinish()}
-              className="mt-3 bg-rd-text px-4 py-2 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
+              className="mt-3 bg-rd-text px-4 py-2 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
             >
               See results
             </button>
@@ -427,7 +424,7 @@ const GameApp = () => {
         </footer>
       </div>
 
-      {helpOpen ? <HowToPlay onClose={closeHelp} /> : null}
+      {helpOpen ? <HowToPlay onClose={() => setHelpOpen(false)} /> : null}
 
       {atlasOpen ? (
         <div

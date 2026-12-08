@@ -10,7 +10,7 @@ old meaning, home country.
 - **Right layover:** +1 crate.
 - **Missed layover:** −1 crate, never below 0.
 - **Delivery target:** a correct home answer in the target country loads +1
-  bonus crate. The target stays sealed until the country layover so it cannot
+  bonus crate. The target stays sealed until the home layover so it cannot
   spoil the language.
 - **After delivery 1:** **Deliver** locks your crates in. **Fly on**
   doubles the next delivery’s swings, pays +1 for a perfect flight, and risks
@@ -30,11 +30,14 @@ is your score.
 - One clear loop: each layover either loads or loses a crate.
 - One clear decision: deliver to lock crates, or fly on for double stakes,
   a perfect-flight bonus, and a banked-crate risk.
-- The shared atlas and daily leaderboard give people a reason to come back.
+- The shared atlas, daily leaderboard, persistent collection, and daily-thread
+  comments give people reasons to come back.
 - 365 words, 34 countries, and 56 language threads, with no content pipeline
   required.
 - A persistent cultural-item collection gives players a reason to return after
   the daily run.
+- The inline feed card ships only the small display helpers, not the 365-word
+  bank, so first paint stays quick.
 
 ## Try it (judge quick start)
 
@@ -44,10 +47,11 @@ npm run dev        # playtest on the development subreddit
 npm run test:unit  # crate math, risk, and the 365-word bank
 ```
 
-Open the daily post and tap **Play today’s 2 words**. The first-run rules sheet
-can be reopened from the header. Every right answer loads a crate; every miss
-loses one. Finish both deliveries to see the crate result, delivered items,
-daily leaderboard, route review, and atlas progress.
+Open the daily post and tap **Play today’s 2 words**. The rules sheet is
+available from the header. Every right answer loads a crate; every miss loses
+one. Finish both deliveries to see the crate result, delivered items, daily
+leaderboard, route review, and atlas progress. You can also post your result
+into the daily thread so the next player has something to react to.
 
 ## How the game works
 
@@ -58,27 +62,31 @@ daily leaderboard, route review, and atlas progress.
   source notes.
 - `src/shared/game.ts` — daily selection, option generation, atlas progress,
   share text.
+- `src/shared/ui.ts` — tiny display helpers shared by the server and both
+  client bundles.
+- `src/shared/regions.ts` — region type and display order.
 - `src/shared/crates.ts` — crate math and the fly-on risk calculation.
 - `src/shared/culture.ts` — one small cultural item per country, revealed when a
   word’s route is perfected.
 - `src/server/core/storage.ts` — Redis-backed day state, crates, streaks,
-  leaderboard, persistent atlas, cultural-item collection, and lightweight
-  starts / deliver / fly-on / perfect-flight counters.
+  leaderboard, persistent atlas, cultural-item collection, daily-thread comment
+  flags, and lightweight starts / deliver / fly-on / perfect-flight counters.
 - `src/server/core/target.ts` — the daily delivery target country.
-- `src/server/routes/api.ts` — init / guess / finish / atlas / teaser.
+- `src/server/routes/api.ts` — init / guess / decide / finish / comment /
+  atlas / teaser.
 - `src/client/game.tsx` — the expanded courier run.
 - `src/client/splash.tsx` — the inline feed card.
 - `src/client/components/CargoJourney.tsx` — the animated paper-plane map carrying
   crates through three layovers to English.
-- `src/client/components/HowToPlay.tsx` — first-run visual rules sheet.
+- `src/client/components/HowToPlay.tsx` — visual rules sheet, available from the header.
 - `src/client/components/FlightHud.tsx` — live plane, crate, and layover progress.
 - `src/client/components/DeliveryDecision.tsx` — deliver-or-fly choice.
 - `src/client/components/WordCard.tsx` — the delivery card with three layovers.
 - `src/client/components/CommunityTarget.tsx` — the shared delivery target.
 - `src/client/components/Atlas.tsx` — the persistent atlas, progress, and
   personal cultural-item collection.
-- `src/client/components/Results.tsx` — crate total, delivered items, target,
-  review, leaderboard.
+- `src/client/components/Results.tsx` — crate total, route review, delivered
+  stamps, target, leaderboard, share, and daily-thread comment.
 
 ### Crate math
 
@@ -145,8 +153,8 @@ Node 24 is required (see `.nvmrc`).
 
 - Etymologies are short and simplified. Disputed cases should be labelled in
   the note rather than presented as certain.
-- The bank is intentionally small for the first build; add words to
-  `src/shared/content.ts` and the atlas, options, and daily rotation update
-  automatically.
-- Possible next steps: comment-result integration, flair for rare stamps,
-  archive browsing, sound design, and a community-submitted word queue.
+- The bank is 365 words across 34 countries and 56 language threads. Add words
+  to `src/shared/baseWords.ts` or `src/shared/extraWords.ts` and the atlas,
+  options, and daily rotation update automatically.
+- Possible next steps: flair for rare stamps or completed countries, archive
+  browsing, sound design, and a community-submitted word queue.

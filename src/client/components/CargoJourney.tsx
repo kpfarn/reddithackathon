@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 
 type CargoJourneyProps = {
   word?: string;
-  detailed?: boolean;
   className?: string;
 };
 
@@ -13,7 +12,6 @@ type Checkpoint = {
   y: number;
   badgeY: number;
   label: string;
-  value: string;
   icon: CheckpointIconKind;
   color: string;
   soft: string;
@@ -42,7 +40,6 @@ const CHECKPOINTS: Checkpoint[] = [
     y: 150,
     badgeY: 100,
     label: 'LANGUAGE LAYOVER',
-    value: 'Italian',
     icon: 'language',
     color: MAP.blue,
     soft: MAP.blueSoft,
@@ -52,7 +49,6 @@ const CHECKPOINTS: Checkpoint[] = [
     y: 170,
     badgeY: 120,
     label: 'MEANING LAYOVER',
-    value: 'little shadow',
     icon: 'book',
     color: MAP.green,
     soft: MAP.greenSoft,
@@ -62,7 +58,6 @@ const CHECKPOINTS: Checkpoint[] = [
     y: 120,
     badgeY: 70,
     label: 'HOME LAYOVER',
-    value: 'Italy',
     icon: 'home',
     color: MAP.coral,
     soft: MAP.orangeSoft,
@@ -177,7 +172,6 @@ const Tree = ({
 
 export const CargoJourney = ({
   word = 'word',
-  detailed = false,
   className = '',
 }: CargoJourneyProps) => {
   const reducedMotion = usePrefersReducedMotion();
@@ -410,23 +404,6 @@ export const CargoJourney = ({
           >
             {checkpoint.label}
           </text>
-          {detailed ? (
-            <text
-              x={checkpoint.x}
-              y={checkpoint.badgeY - 46}
-              textAnchor="middle"
-              fontSize={17}
-              fontWeight={700}
-              fontFamily="inherit"
-              fill={MAP.ink}
-              stroke={MAP.white}
-              strokeWidth={4}
-              strokeLinejoin="round"
-              paintOrder="stroke"
-            >
-              {checkpoint.value}
-            </text>
-          ) : null}
         </g>
       ))}
 

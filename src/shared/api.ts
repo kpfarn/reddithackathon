@@ -1,4 +1,4 @@
-import type { Region } from './content';
+import type { Region } from './regions';
 
 export type StepStatus = 'unanswered' | 'correct' | 'wrong';
 
@@ -222,6 +222,12 @@ export type AtlasResponse = {
     flies: number;
     perfectFlights: number;
   };
+};
+
+export type CommentResponse = {
+  type: 'comment';
+  status: 'posted' | 'already';
+  message: string;
 };
 
 export type ErrorResponse = {
