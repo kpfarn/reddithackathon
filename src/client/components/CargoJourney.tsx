@@ -409,18 +409,16 @@ const Cloud = ({
 
 const Sun = ({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${scale})`}>
-    <circle r={12} fill={MAP.orangeSoft} stroke={MAP.ink} strokeWidth={1.5} />
     {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
       <path
         key={angle}
-        d="M0 -17 V-22"
-        fill="none"
-        stroke={MAP.coral}
-        strokeWidth={2}
-        strokeLinecap="round"
+        d="M0 -24 Q3 -20 0 -15 Q-3 -20 0 -24 Z"
+        fill={MAP.coral}
         transform={`rotate(${angle})`}
       />
     ))}
+    <circle r={13} fill={MAP.orangeSoft} stroke={MAP.ink} strokeWidth={2} />
+    <circle r={7} fill={MAP.cream} />
   </g>
 );
 
@@ -582,14 +580,14 @@ const CloudLetter = ({
   return (
     <g transform={`translate(${x} ${y})`}>
       {puffs.map(([px, py], index) => (
-        <circle key={`edge-${index}`} cx={px} cy={py} r={3.2} fill="#cfeaf4" />
+        <circle key={`edge-${index}`} cx={px} cy={py} r={4} fill="#8abfce" />
       ))}
       {puffs.map(([px, py], index) => (
         <circle
           key={`cloud-${index}`}
           cx={px}
           cy={py}
-          r={2.5}
+          r={3.15}
           fill={MAP.cream}
         />
       ))}
@@ -606,81 +604,11 @@ const CloudWord = ({ x, y }: { x: number; y: number }) => (
           <CloudLetter
             key={`${line}-${charIndex}`}
             char={char}
-            x={charIndex * 11}
-            y={lineIndex * 19}
+            x={charIndex * 22}
+            y={lineIndex * 30}
           />
         ))
     )}
-  </g>
-);
-
-const PaperPlane = ({
-  x,
-  y,
-  scale = 1,
-}: {
-  x: number;
-  y: number;
-  scale?: number;
-}) => (
-  <g transform={`translate(${x} ${y}) scale(${scale})`}>
-    <path
-      d="M-10 2 L10 -6 L2 2 L0 10 L-10 2 Z"
-      fill={MAP.cream}
-      stroke={MAP.ink}
-      strokeWidth={1.2}
-      strokeLinejoin="round"
-    />
-    <path d="M-10 2 L0 10" fill="none" stroke={MAP.coral} strokeWidth={1.2} />
-    <path
-      d="M-18 8 Q-26 12 -34 8"
-      fill="none"
-      stroke={MAP.ink}
-      strokeWidth={1}
-      strokeDasharray="2 3"
-      opacity={0.35}
-    />
-  </g>
-);
-
-const Kite = ({
-  x,
-  y,
-  scale = 1,
-}: {
-  x: number;
-  y: number;
-  scale?: number;
-}) => (
-  <g transform={`translate(${x} ${y}) scale(${scale})`}>
-    <path
-      d="M0 -13 L11 0 L0 13 L-11 0 Z"
-      fill={MAP.orangeSoft}
-      stroke={MAP.ink}
-      strokeWidth={1.2}
-      strokeLinejoin="round"
-    />
-    <path
-      d="M0 -13 V13 M-11 0 H11"
-      fill="none"
-      stroke={MAP.coral}
-      strokeWidth={1}
-    />
-    <path
-      d="M0 13 C2 19 -4 21 -1 27 C2 32 -4 34 0 40"
-      fill="none"
-      stroke={MAP.ink}
-      strokeWidth={1}
-      strokeLinecap="round"
-      opacity={0.5}
-    />
-    <path
-      d="M2 20 L7 18 M-3 26 L2 24 M1 33 L6 31"
-      fill="none"
-      stroke={MAP.coral}
-      strokeWidth={1.2}
-      strokeLinecap="round"
-    />
   </g>
 );
 
@@ -833,10 +761,8 @@ export const CargoJourney = ({
 
       <Cloud x={330} y={34} scale={0.9} />
       <Cloud x={470} y={30} scale={0.55} />
-      <CloudWord x={100} y={20} />
+      <CloudWord x={95} y={16} />
       <Sun x={560} y={48} scale={0.8} />
-      <PaperPlane x={92} y={82} scale={0.75} />
-      <Kite x={245} y={70} scale={0.7} />
       <Bird x={295} y={82} />
       <Bird x={405} y={62} />
       <Bird x={488} y={88} />
