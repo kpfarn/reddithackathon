@@ -240,17 +240,6 @@ export const CargoJourney = ({
       <Tree x={255} y={194} scale={0.8} />
       <Tree x={580} y={200} scale={0.8} />
 
-      <rect
-        x={20}
-        y={220}
-        width={120}
-        height={12}
-        fill={MAP.cream}
-        stroke={MAP.landEdge}
-        strokeWidth={2}
-        strokeDasharray="5 5"
-      />
-
       <path
         d={ROUTE_PATH}
         fill="none"
@@ -296,7 +285,7 @@ export const CargoJourney = ({
           />
         )}
         <g transform="translate(-80 -190)">
-          <g transform="translate(24 146)">
+          <g transform="translate(18 146)">
             <PlaneGlyph>
               <g className="cargo-crate-one">
                 <Crate x={54} />
