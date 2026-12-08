@@ -66,6 +66,13 @@ const Splash = () => {
           {teaser?.word ?? '· · ·'}
         </p>
       </div>
+      <button
+        type="button"
+        onClick={(event) => requestExpandedMode(event.nativeEvent, 'game')}
+        className="mt-3 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
+      >
+        Play today’s 2 words
+      </button>
       <div className="mt-1 overflow-hidden border-y border-rd-text/20 dark:border-rd-dark-text/20">
         <CargoJourney word={teaser?.word ?? 'word'} />
       </div>
@@ -111,13 +118,6 @@ const Splash = () => {
         </p>
       </div>
 
-      <button
-        type="button"
-        onClick={(event) => requestExpandedMode(event.nativeEvent, 'game')}
-        className="mt-4 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
-      >
-        Play today’s 2 words
-      </button>
       <p className="mt-2 text-center font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
         Misses still reveal the route.
       </p>

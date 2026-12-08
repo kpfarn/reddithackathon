@@ -6,8 +6,8 @@ import type {
   CountryProgress,
   CountryThread,
 } from '../../shared/api';
-import { getCulturalItem } from '../../shared/culture';
 import { getAtlasPercent } from '../../shared/ui';
+import { CollectionMap } from './CollectionMap';
 import { CommunityTarget } from './CommunityTarget';
 import { ProgressBar } from './ProgressBar';
 
@@ -162,40 +162,8 @@ export const Atlas = ({
             {collection.collected.length}/{collection.total}
           </span>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
-          {countries.map((country) => {
-            const item = getCulturalItem(country.code);
-            const found = collection.collected.includes(country.code);
-            return (
-              <div
-                key={country.code}
-                className="flex min-w-0 items-baseline gap-1.5 border-b border-dashed border-rd-text/15 py-1.5 text-xs dark:border-rd-dark-text/15"
-                title={`${country.name}: ${found ? 'collected' : 'not collected'}`}
-              >
-                <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-rd-muted dark:text-rd-dark-muted">
-                  {country.code}
-                </span>
-                <span
-                  className={
-                    found
-                      ? 'truncate text-rd-text dark:text-rd-dark-text'
-                      : 'truncate text-rd-faint dark:text-rd-dark-faint'
-                  }
-                >
-                  {item.name}
-                </span>
-                <span
-                  className={
-                    found
-                      ? 'ml-auto text-rd-orange'
-                      : 'ml-auto text-rd-faint dark:text-rd-dark-faint'
-                  }
-                >
-                  {found ? '✓' : '·'}
-                </span>
-              </div>
-            );
-          })}
+        <div className="mt-2">
+          <CollectionMap countries={countries} collection={collection} />
         </div>
       </div>
 

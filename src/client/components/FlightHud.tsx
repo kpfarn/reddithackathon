@@ -41,7 +41,7 @@ const PlaneToken = ({ crates }: { crates: number }) => {
   return (
     <svg viewBox="0 0 120 64" className="block w-full" aria-hidden="true">
       <g key={crates} className="hud-crates">
-        {[46, 62, 78].slice(0, visibleCrates).map((x) => (
+        {[38, 54, 70].slice(0, visibleCrates).map((x) => (
           <Crate key={x} x={x} />
         ))}
         {crates > 3 ? (
@@ -76,7 +76,7 @@ const PlaneToken = ({ crates }: { crates: number }) => {
         strokeWidth={1.5}
       />
       <path
-        d="M28 44 C33 37 47 35 64 38 C75 39 83 41 88 45 C92 47 93 49 91 51 C86 53 76 54 64 53 C48 52 34 50 28 47 C26 46 26 45 28 44 Z"
+        d="M28 44 C33 37 47 35 64 38 C76 39 84 41 90 45 C94 47 96 49 94 51 C88 53 76 54 64 53 C48 52 34 50 28 47 C26 46 26 45 28 44 Z"
         fill="#fff8e6"
         stroke="#123c4a"
         strokeWidth={2}

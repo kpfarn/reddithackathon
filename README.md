@@ -18,7 +18,7 @@ old meaning, home country.
 - **Perfect word route:** get all three layovers right to deliver that country’s
   cultural item.
 - **Collection:** delivered items are saved to a persistent stampbook by
-  country. Open the atlas to see your collection.
+  country. Open the atlas to see your collection on a world map.
 - **Shared atlas:** every home guess fills a thread, right or wrong.
 
 A run is two deliveries, six layovers, about a minute. The final crate count
@@ -84,7 +84,7 @@ into the daily thread so the next player has something to react to.
 - `src/client/components/WordCard.tsx` — the delivery card with three layovers.
 - `src/client/components/CommunityTarget.tsx` — the shared delivery target.
 - `src/client/components/Atlas.tsx` — the persistent atlas, progress, and
-  personal cultural-item collection.
+  personal cultural-item collection map.
 - `src/client/components/Results.tsx` — crate total, route review, delivered
   stamps, target, leaderboard, share, and daily-thread comment.
 
@@ -109,7 +109,8 @@ delivered item is also stamped into your persistent collection.
 
 The items are everyday celebrations: food, sport, craft, music, and objects.
 They are not sacred or ceremonial. See `src/shared/culture.ts`. The atlas shows
-collected and uncollected stamps for all 34 countries.
+a collection map: collected countries show their item stamp, waiting countries
+show a small marker.
 
 ### Atlas model
 
