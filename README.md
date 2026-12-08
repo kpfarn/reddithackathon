@@ -50,7 +50,7 @@ npm run dev        # playtest on the development subreddit
 npm run test:unit  # crate math, risk, and the 365-word bank
 ```
 
-Open the daily post and tap **Play today’s 2 words**. The rules sheet is
+Open the daily post and tap **Pilot today’s two dropoffs**. The rules sheet is
 available from the header. Every right answer loads a crate; every miss loses
 one. Finish both deliveries to see the crate result, delivered items, daily
 leaderboard, route review, and atlas progress. You can also post your result

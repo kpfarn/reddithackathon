@@ -80,7 +80,7 @@ const Splash = () => {
         <span className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-2.5 text-left">
           <span>
             <span className="block font-serif text-base font-bold leading-tight">
-              Play today’s 2 words
+              Pilot today’s two dropoffs
             </span>
             <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.12em] opacity-70">
               2 deliveries · 6 layovers
