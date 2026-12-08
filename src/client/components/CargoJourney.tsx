@@ -424,26 +424,193 @@ const Sun = ({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) => (
   </g>
 );
 
-const CloudBanner = ({ x, y }: { x: number; y: number }) => (
+const CLOUD_LETTERS: Record<string, [number, number][]> = {
+  M: [
+    [0, 0],
+    [0, 3],
+    [0, 6],
+    [0, 9],
+    [0, 12],
+    [2, 4],
+    [3, 2],
+    [4, 4],
+    [8, 0],
+    [8, 3],
+    [8, 6],
+    [8, 9],
+    [8, 12],
+  ],
+  O: [
+    [0, 2],
+    [0, 5],
+    [0, 8],
+    [0, 11],
+    [2, 0],
+    [4, 0],
+    [6, 0],
+    [8, 2],
+    [8, 5],
+    [8, 8],
+    [8, 11],
+    [2, 13],
+    [4, 13],
+    [6, 13],
+  ],
+  T: [
+    [0, 0],
+    [2, 0],
+    [4, 0],
+    [6, 0],
+    [8, 0],
+    [4, 2],
+    [4, 4],
+    [4, 6],
+    [4, 8],
+    [4, 10],
+    [4, 12],
+  ],
+  H: [
+    [0, 0],
+    [0, 3],
+    [0, 6],
+    [0, 9],
+    [0, 12],
+    [8, 0],
+    [8, 3],
+    [8, 6],
+    [8, 9],
+    [8, 12],
+    [2, 6],
+    [4, 6],
+    [6, 6],
+  ],
+  E: [
+    [0, 0],
+    [0, 3],
+    [0, 6],
+    [0, 9],
+    [0, 12],
+    [2, 0],
+    [4, 0],
+    [6, 0],
+    [2, 6],
+    [4, 6],
+    [6, 6],
+    [2, 12],
+    [4, 12],
+    [6, 12],
+  ],
+  R: [
+    [0, 0],
+    [0, 3],
+    [0, 6],
+    [0, 9],
+    [0, 12],
+    [2, 0],
+    [4, 0],
+    [6, 1],
+    [7, 3],
+    [6, 5],
+    [4, 6],
+    [2, 6],
+    [4, 8],
+    [5, 10],
+    [6, 12],
+  ],
+  N: [
+    [0, 0],
+    [0, 3],
+    [0, 6],
+    [0, 9],
+    [0, 12],
+    [8, 0],
+    [8, 3],
+    [8, 6],
+    [8, 9],
+    [8, 12],
+    [1, 3],
+    [2, 5],
+    [3, 7],
+    [4, 9],
+    [5, 11],
+  ],
+  G: [
+    [0, 2],
+    [0, 5],
+    [0, 8],
+    [0, 11],
+    [2, 0],
+    [4, 0],
+    [6, 0],
+    [8, 2],
+    [8, 5],
+    [2, 13],
+    [4, 13],
+    [6, 13],
+    [8, 11],
+    [5, 7],
+    [6, 7],
+  ],
+  U: [
+    [0, 0],
+    [0, 3],
+    [0, 6],
+    [0, 9],
+    [0, 12],
+    [8, 0],
+    [8, 3],
+    [8, 6],
+    [8, 9],
+    [8, 12],
+    [2, 13],
+    [4, 13],
+    [6, 13],
+  ],
+};
+
+const CloudLetter = ({
+  char,
+  x,
+  y,
+}: {
+  char: string;
+  x: number;
+  y: number;
+}) => {
+  const puffs = CLOUD_LETTERS[char];
+  if (!puffs) return null;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {puffs.map(([px, py], index) => (
+        <circle key={`edge-${index}`} cx={px} cy={py} r={3.2} fill="#cfeaf4" />
+      ))}
+      {puffs.map(([px, py], index) => (
+        <circle
+          key={`cloud-${index}`}
+          cx={px}
+          cy={py}
+          r={2.5}
+          fill={MAP.cream}
+        />
+      ))}
+    </g>
+  );
+};
+
+const CloudWord = ({ x, y }: { x: number; y: number }) => (
   <g transform={`translate(${x} ${y})`}>
-    <path
-      d="M-68 9 C-76 -2 -62 -13 -49 -8 C-42 -19 -22 -21 -13 -8 C-4 -17 11 -17 19 -7 C30 -13 45 -6 44 5 C53 8 50 16 39 16 H-60 C-72 16 -77 12 -68 9 Z"
-      fill={MAP.cream}
-      opacity={0.92}
-    />
-    <text
-      x={-12}
-      y={4}
-      textAnchor="middle"
-      fontSize={8.5}
-      fontWeight={700}
-      fontFamily="inherit"
-      letterSpacing={1.3}
-      fill={MAP.ink}
-      opacity={0.68}
-    >
-      MOTHER TONGUE
-    </text>
+    {['MOTHER', 'TONGUE'].map((line, lineIndex) =>
+      line
+        .split('')
+        .map((char, charIndex) => (
+          <CloudLetter
+            key={`${line}-${charIndex}`}
+            char={char}
+            x={charIndex * 11}
+            y={lineIndex * 19}
+          />
+        ))
+    )}
   </g>
 );
 
@@ -666,11 +833,11 @@ export const CargoJourney = ({
 
       <Cloud x={330} y={34} scale={0.9} />
       <Cloud x={470} y={30} scale={0.55} />
-      <CloudBanner x={130} y={40} />
+      <CloudWord x={100} y={20} />
       <Sun x={560} y={48} scale={0.8} />
       <PaperPlane x={92} y={82} scale={0.75} />
-      <Kite x={218} y={70} scale={0.7} />
-      <Bird x={285} y={78} />
+      <Kite x={245} y={70} scale={0.7} />
+      <Bird x={295} y={82} />
       <Bird x={405} y={62} />
       <Bird x={488} y={88} />
 
