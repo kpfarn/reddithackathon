@@ -95,9 +95,10 @@ export const HowToPlay = ({ onClose }: HowToPlayProps) => {
           </ol>
 
           <p className="mt-2 font-serif text-[11px] italic leading-relaxed text-rd-muted dark:text-rd-dark-muted">
-            Fly on doubles the next delivery, risks 1 banked crate, and pays +1
-            for a perfect flight. Crates never go below {CRATE_FLOOR}. Perfect
-            words bring a small celebration and a collection stamp.
+            The target stays sealed until the country layover. Fly on doubles
+            the next delivery, risks 1 banked crate, and pays +1 for a perfect
+            flight. Crates never go below {CRATE_FLOOR}. Perfect words bring a
+            small celebration and a collection stamp.
           </p>
 
           <button

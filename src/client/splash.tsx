@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, requestExpandedMode } from '@devvit/web/client';
 import type { ErrorResponse, TeaserResponse } from '../shared/api';
-import { getAtlasPercent, getTargetPercent } from '../shared/game';
+import { getAtlasPercent } from '../shared/game';
 import { CargoJourney } from './components/CargoJourney';
 import { ProgressBar } from './components/ProgressBar';
 
@@ -27,7 +27,6 @@ const Splash = () => {
     };
   }, []);
 
-  const targetPercent = teaser ? getTargetPercent(teaser.target) : 0;
   const atlasPercent = teaser ? getAtlasPercent(teaser.atlas) : 0;
 
   return (
@@ -78,19 +77,15 @@ const Splash = () => {
         <div className="mt-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-serif font-bold text-rd-text dark:text-rd-dark-text">
-              Delivery target: {teaser.target.flag} {teaser.target.name}
+              Delivery target
             </span>
-            <span className="font-mono font-semibold tabular-nums text-rd-orange">
-              {teaser.target.completed
-                ? 'Filled'
-                : `${teaser.target.discovered}/${teaser.target.total}`}
+            <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
+              Sealed
             </span>
           </div>
-          <ProgressBar
-            className="mt-1"
-            percent={targetPercent}
-            label={`${teaser.target.name} community target progress`}
-          />
+          <p className="mt-1 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
+            Revealed on the country layover.
+          </p>
         </div>
       ) : null}
 

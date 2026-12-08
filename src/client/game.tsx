@@ -245,6 +245,9 @@ const GameApp = () => {
   const hudBanked = feedback?.response.progress.banked ?? data.progress.banked;
   const doubleNext =
     feedback?.response.progress.doubleNext ?? data.progress.doubleNext;
+  const revealTarget =
+    result !== null ||
+    (feedback ? feedback.step === 'country' : active?.step === 'country');
 
   const nextLabel = feedback
     ? feedback.response.wordComplete
@@ -327,7 +330,9 @@ const GameApp = () => {
           </dl>
         </header>
 
-        {result ? null : <CommunityTarget target={data.target} />}
+        {result ? null : (
+          <CommunityTarget target={data.target} revealed={revealTarget} />
+        )}
 
         {result || data.progress.completed ? null : (
           <FlightHud
@@ -440,6 +445,7 @@ const GameApp = () => {
               countries={data.countries}
               atlas={data.atlas}
               target={data.target}
+              targetRevealed={revealTarget}
               collection={data.collection}
               stats={data.stats}
               onClose={() => setAtlasOpen(false)}

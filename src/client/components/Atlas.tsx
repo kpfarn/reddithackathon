@@ -15,6 +15,7 @@ type AtlasProps = {
   countries: CountryProgress[];
   atlas: AtlasSummary;
   target: AtlasTarget;
+  targetRevealed?: boolean;
   collection: CollectionSummary;
   stats: {
     players: number;
@@ -113,6 +114,7 @@ export const Atlas = ({
   countries,
   atlas,
   target,
+  targetRevealed = true,
   collection,
   stats,
   onClose,
@@ -148,7 +150,7 @@ export const Atlas = ({
       </div>
 
       <div className="mt-3">
-        <CommunityTarget target={target} />
+        <CommunityTarget target={target} revealed={targetRevealed} />
       </div>
 
       <div className="mt-4 border-y border-rd-text/20 py-3 dark:border-rd-dark-text/20">

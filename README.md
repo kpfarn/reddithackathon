@@ -10,7 +10,8 @@ old meaning, home country.
 - **Right layover:** +1 crate.
 - **Missed layover:** −1 crate, never below 0.
 - **Delivery target:** a correct home answer in the target country loads +1
-  bonus crate.
+  bonus crate. The target stays sealed until the country layover so it cannot
+  spoil the language.
 - **After delivery 1:** **Deliver** locks your crates in. **Fly on**
   doubles the next delivery’s swings, pays +1 for a perfect flight, and risks
   1 banked crate if that delivery is not perfect.

@@ -81,9 +81,9 @@ const PlaneToken = ({ crates }: { crates: number }) => {
         stroke="#123c4a"
         strokeWidth={2}
       />
-      <rect x={54} y={41} width={6} height={4} fill="#2b8cc4" />
-      <rect x={66} y={41} width={6} height={4} fill="#2b8cc4" />
-      <rect x={78} y={41} width={6} height={4} fill="#2b8cc4" />
+      <rect x={52} y={43} width={6} height={4} fill="#2b8cc4" />
+      <rect x={64} y={43} width={6} height={4} fill="#2b8cc4" />
+      <rect x={76} y={43} width={6} height={4} fill="#2b8cc4" />
     </svg>
   );
 };
