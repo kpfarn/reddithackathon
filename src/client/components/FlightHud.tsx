@@ -76,14 +76,14 @@ const PlaneToken = ({ crates }: { crates: number }) => {
         strokeWidth={1.5}
       />
       <path
-        d="M28 44 C32 36 48 34 78 38 L94 44 L78 50 C48 54 32 52 28 44 Z"
+        d="M28 44 C33 37 47 35 64 38 C75 39 83 41 88 45 C92 47 93 49 91 51 C86 53 76 54 64 53 C48 52 34 50 28 47 C26 46 26 45 28 44 Z"
         fill="#fff8e6"
         stroke="#123c4a"
         strokeWidth={2}
       />
-      <rect x={54} y={40} width={6} height={4} fill="#2b8cc4" />
-      <rect x={66} y={40} width={6} height={4} fill="#2b8cc4" />
-      <rect x={78} y={40} width={6} height={4} fill="#2b8cc4" />
+      <rect x={54} y={41} width={6} height={4} fill="#2b8cc4" />
+      <rect x={66} y={41} width={6} height={4} fill="#2b8cc4" />
+      <rect x={78} y={41} width={6} height={4} fill="#2b8cc4" />
     </svg>
   );
 };

@@ -7,7 +7,7 @@ import type {
   CountryThread,
 } from '../../shared/api';
 import { getCulturalItem } from '../../shared/culture';
-import { getAtlasPercent, getCountryPercent } from '../../shared/game';
+import { getAtlasPercent } from '../../shared/game';
 import { CommunityTarget } from './CommunityTarget';
 import { ProgressBar } from './ProgressBar';
 
@@ -16,20 +16,27 @@ type AtlasProps = {
   atlas: AtlasSummary;
   target: AtlasTarget;
   collection: CollectionSummary;
-  stats: { players: number; solves: number };
+  stats: {
+    players: number;
+    solves: number;
+    starts: number;
+    deliveries: number;
+    flies: number;
+    perfectFlights: number;
+  };
   onClose?: () => void;
   showHeader?: boolean;
 };
 
-const ThreadDots = ({ threads }: { threads: CountryThread[] }) => (
-  <span className="flex items-center gap-0.5" aria-hidden="true">
+const ThreadStamps = ({ threads }: { threads: CountryThread[] }) => (
+  <span className="flex flex-wrap items-center gap-1" aria-hidden="true">
     {threads.map((thread) => (
       <span
         key={thread.id}
         className={
           thread.discovered
-            ? 'h-1.5 w-1.5 rounded-full bg-rd-orange'
-            : 'h-1.5 w-1.5 rounded-full bg-rd-border dark:bg-rd-dark-border'
+            ? 'h-2 w-3 bg-rd-orange'
+            : 'h-2 w-3 border border-rd-border dark:border-rd-dark-border'
         }
       />
     ))}
@@ -37,7 +44,6 @@ const ThreadDots = ({ threads }: { threads: CountryThread[] }) => (
 );
 
 const CountryRow = ({ country }: { country: CountryProgress }) => {
-  const percent = getCountryPercent(country);
   const full = country.total > 0 && country.discovered === country.total;
 
   return (
@@ -71,13 +77,11 @@ const CountryRow = ({ country }: { country: CountryProgress }) => {
         </span>
       </div>
       <div className="mt-1.5 flex items-center gap-2">
-        <ThreadDots threads={country.threads} />
-        <ProgressBar
-          className="flex-1"
-          percent={percent}
-          label={`${country.name} language threads`}
-          green={full}
-        />
+        <ThreadStamps threads={country.threads} />
+        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-rd-muted dark:text-rd-dark-muted">
+          {country.threads.length} thread
+          {country.threads.length === 1 ? '' : 's'}
+        </span>
       </div>
     </div>
   );
@@ -131,7 +135,7 @@ export const Atlas = ({
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 border border-rd-text/40 px-3 py-1.5 text-xs font-semibold text-rd-text hover:text-rd-orange dark:border-rd-dark-text/40 dark:text-rd-dark-text"
+              className="shrink-0 text-xs font-semibold text-rd-muted underline decoration-dotted underline-offset-4 hover:text-rd-orange dark:text-rd-dark-muted"
             >
               Close
             </button>
@@ -156,25 +160,37 @@ export const Atlas = ({
             {collection.collected.length}/{collection.total}
           </span>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
+        <div className="mt-2 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
           {countries.map((country) => {
             const item = getCulturalItem(country.code);
             const found = collection.collected.includes(country.code);
             return (
               <div
                 key={country.code}
-                className={[
-                  'flex min-w-0 items-center gap-1.5 text-xs',
-                  found
-                    ? 'text-rd-text dark:text-rd-dark-text'
-                    : 'text-rd-faint dark:text-rd-dark-faint',
-                ].join(' ')}
+                className="flex min-w-0 items-baseline gap-1.5 border-b border-dashed border-rd-text/15 py-1.5 text-xs dark:border-rd-dark-text/15"
                 title={`${country.name}: ${found ? 'collected' : 'not collected'}`}
               >
-                <span aria-hidden="true">{country.flag}</span>
-                <span aria-hidden="true">{item.emoji}</span>
-                <span className="truncate">{item.name}</span>
-                <span className="ml-auto text-[10px]">{found ? '✓' : '·'}</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-rd-muted dark:text-rd-dark-muted">
+                  {country.code}
+                </span>
+                <span
+                  className={
+                    found
+                      ? 'truncate text-rd-text dark:text-rd-dark-text'
+                      : 'truncate text-rd-faint dark:text-rd-dark-faint'
+                  }
+                >
+                  {item.name}
+                </span>
+                <span
+                  className={
+                    found
+                      ? 'ml-auto text-rd-orange'
+                      : 'ml-auto text-rd-faint dark:text-rd-dark-faint'
+                  }
+                >
+                  {found ? '✓' : '·'}
+                </span>
               </div>
             );
           })}
@@ -233,6 +249,12 @@ export const Atlas = ({
             ))}
           </ul>
         )}
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-rd-text/15 pt-2 font-mono text-[10px] text-rd-muted dark:border-rd-dark-text/15 dark:text-rd-dark-muted">
+          <span>{stats.starts} starts</span>
+          <span>{stats.deliveries} delivered</span>
+          <span>{stats.flies} flew on</span>
+          <span>{stats.perfectFlights} perfect flights</span>
+        </div>
       </div>
 
       <p className="mt-3 font-serif text-[11px] italic leading-relaxed text-rd-muted dark:text-rd-dark-muted">

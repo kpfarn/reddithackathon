@@ -6,6 +6,22 @@ type HowToPlayProps = {
   onClose: () => void;
 };
 
+const RULES = [
+  { label: 'Right layover', value: '+1 crate', tone: 'text-rd-green' },
+  { label: 'Missed layover', value: '−1 crate', tone: 'text-rd-red' },
+  {
+    label: 'Target home answer',
+    value: `+${TARGET_BONUS_CRATES} bonus crate`,
+    tone: 'text-rd-orange',
+  },
+  {
+    label: 'After delivery 1',
+    value: 'deliver or fly',
+    tone: 'text-rd-orange',
+  },
+  { label: 'Perfect word route', value: 'item + stamp', tone: 'text-rd-green' },
+] as const;
+
 export const HowToPlay = ({ onClose }: HowToPlayProps) => {
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -59,46 +75,24 @@ export const HowToPlay = ({ onClose }: HowToPlayProps) => {
             <CargoJourney detailed word="umbrella" />
           </div>
 
-          <div className="mt-3 divide-y divide-rd-text/20 border-y border-rd-text/20 text-xs dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
-            <div className="flex items-center justify-between gap-3 py-2">
-              <span className="text-rd-text dark:text-rd-dark-text">
-                Right layover
-              </span>
-              <span className="font-mono font-bold text-rd-green">
-                +1 crate
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <span className="text-rd-text dark:text-rd-dark-text">
-                Missed layover
-              </span>
-              <span className="font-mono font-bold text-rd-red">−1 crate</span>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <span className="text-rd-text dark:text-rd-dark-text">
-                Target home answer
-              </span>
-              <span className="font-mono font-bold text-rd-orange">
-                +{TARGET_BONUS_CRATES} bonus crate
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <span className="text-rd-text dark:text-rd-dark-text">
-                After delivery 1
-              </span>
-              <span className="font-mono font-bold text-rd-orange">
-                deliver or fly
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <span className="text-rd-text dark:text-rd-dark-text">
-                Perfect word route
-              </span>
-              <span className="font-mono font-bold text-rd-green">
-                item + stamp
-              </span>
-            </div>
-          </div>
+          <ol className="mt-3 divide-y divide-rd-text/20 border-y border-rd-text/20 text-xs dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
+            {RULES.map((rule, index) => (
+              <li
+                key={rule.label}
+                className="grid grid-cols-[1.25rem_1fr_auto] items-baseline gap-2 py-2"
+              >
+                <span className="font-mono text-[9px] text-rd-faint dark:text-rd-dark-faint">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="text-rd-text dark:text-rd-dark-text">
+                  {rule.label}
+                </span>
+                <span className={['font-mono font-bold', rule.tone].join(' ')}>
+                  {rule.value}
+                </span>
+              </li>
+            ))}
+          </ol>
 
           <p className="mt-2 font-serif text-[11px] italic leading-relaxed text-rd-muted dark:text-rd-dark-muted">
             Fly on doubles the next delivery, risks 1 banked crate, and pays +1

@@ -57,9 +57,9 @@ export const Results = ({
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
             Mother Tongue #{puzzleNumber} · route complete
           </p>
-          <p className="mt-1 font-mono text-5xl font-bold leading-none tabular-nums text-rd-text dark:text-rd-dark-text">
+          <p className="mt-1 font-serif text-6xl font-bold leading-none tracking-tight tabular-nums text-rd-text dark:text-rd-dark-text">
             {formatCargo(result.cargo)}
-            <span className="ml-1 font-sans text-[10px] font-semibold uppercase tracking-wide text-rd-muted">
+            <span className="ml-2 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted">
               crates
             </span>
           </p>
@@ -148,11 +148,6 @@ export const Results = ({
           {exploredThreads === 1 ? '' : 's'} traced this run ·{' '}
           {result.stats.players} players · {result.stats.solves} correct
           layovers
-        </p>
-        <p className="mt-1 font-mono text-[10px] text-rd-muted dark:text-rd-dark-muted">
-          {result.stats.starts} starts · {result.stats.deliveries} delivered ·{' '}
-          {result.stats.flies} flew on · {result.stats.perfectFlights} perfect
-          flights
         </p>
         <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
           {result.atlas.discovered === 0

@@ -7,7 +7,6 @@ import type {
 } from '../../shared/api';
 import { getCulturalItem } from '../../shared/culture';
 import {
-  CRATE_FLOOR,
   STEP_ORDER,
   TARGET_BONUS_CRATES,
   formatCargo,
@@ -54,7 +53,7 @@ const OptionButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="group flex w-full items-center gap-3 border-b border-rd-text/20 py-2.5 text-left text-sm font-medium text-rd-text transition-colors hover:text-rd-orange disabled:cursor-not-allowed disabled:opacity-40 dark:border-rd-dark-text/20 dark:text-rd-dark-text"
+    className="group -mx-2 flex w-full items-center gap-3 border-b border-rd-text/20 px-2 py-2.5 text-left text-sm font-medium text-rd-text transition-colors hover:bg-rd-subtle/70 hover:text-rd-orange disabled:cursor-not-allowed disabled:opacity-40 dark:border-rd-dark-text/20 dark:text-rd-dark-text dark:hover:bg-rd-dark-subtle/70"
   >
     <span className="w-4 shrink-0 font-mono text-[10px] font-bold text-rd-muted group-hover:text-rd-orange dark:text-rd-dark-muted">
       {marker}
@@ -157,8 +156,8 @@ export const WordCard = ({
         {word.family} · {word.region}
       </p>
 
-      <div className="mt-3 grid grid-cols-3 divide-x divide-rd-text/20 border-y border-rd-text/20 dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
-        {routeSteps.map((routeStep) => {
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1.5 border-y border-rd-text/20 py-2 dark:border-rd-dark-text/20">
+        {routeSteps.map((routeStep, index) => {
           const status = progress[routeStep.key];
           const value = progress.reveals[routeStep.key];
           const labelTone =
@@ -170,28 +169,33 @@ export const WordCard = ({
           const mark =
             status === 'correct' ? '✓' : status === 'wrong' ? '×' : '·';
           return (
-            <div
-              key={routeStep.key}
-              className="px-2 py-1.5 first:pl-0 last:pr-0"
-            >
-              <p
+            <div key={routeStep.key} className="flex items-baseline gap-1.5">
+              {index > 0 ? (
+                <span
+                  className="font-mono text-[10px] text-rd-faint dark:text-rd-dark-faint"
+                  aria-hidden="true"
+                >
+                  →
+                </span>
+              ) : null}
+              <span
                 className={[
                   'text-[9px] font-bold uppercase tracking-[0.12em]',
                   labelTone,
                 ].join(' ')}
               >
                 {routeStep.label} {mark}
-              </p>
-              <p className="mt-0.5 font-serif text-xs font-semibold leading-tight text-rd-text dark:text-rd-dark-text">
+              </span>
+              <span className="font-serif text-xs font-semibold leading-tight text-rd-text dark:text-rd-dark-text">
                 {value ?? '?'}
-              </p>
+              </span>
             </div>
           );
         })}
+        <span className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-rd-muted sm:ml-auto dark:text-rd-dark-muted">
+          → English
+        </span>
       </div>
-      <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
-        → English
-      </p>
 
       {feedback ? (
         <div
@@ -289,9 +293,6 @@ export const WordCard = ({
             <span className="text-rd-faint">/</span>
             <span className="font-mono font-bold text-rd-red">
               ✗ −{swing} crate{swing === 1 ? '' : 's'}
-            </span>
-            <span className="text-rd-muted dark:text-rd-dark-muted">
-              floor {CRATE_FLOOR}
             </span>
             {step === 'country' ? (
               <span className="font-mono font-bold text-rd-orange">

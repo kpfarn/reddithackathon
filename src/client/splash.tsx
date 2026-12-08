@@ -67,11 +67,11 @@ const Splash = () => {
           {teaser?.word ?? '· · ·'}
         </p>
       </div>
-      <div className="mt-1 overflow-hidden border border-rd-text/30 dark:border-rd-dark-text/30">
+      <div className="mt-1 overflow-hidden border-y border-rd-text/20 dark:border-rd-dark-text/20">
         <CargoJourney word={teaser?.word ?? 'word'} />
       </div>
       <p className="mt-1.5 text-center text-[11px] text-rd-muted dark:text-rd-dark-muted">
-        2 deliveries · 6 layovers
+        2 deliveries · 6 layovers · one route to English
       </p>
 
       {teaser ? (

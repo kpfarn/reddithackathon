@@ -27,17 +27,20 @@ export const DeliveryDecision = ({
       {nextWordNumber}.
     </p>
 
-    <div className="mt-3 grid gap-px bg-rd-text/20 sm:grid-cols-2 dark:bg-rd-dark-text/20">
+    <div className="mt-4 grid gap-3 sm:grid-cols-2">
       <button
         type="button"
         onClick={onDeliver}
         disabled={busy}
-        className="bg-rd-green p-3 text-left text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="group border border-rd-text/30 p-3 text-left text-rd-text transition-colors hover:border-rd-orange hover:text-rd-orange disabled:cursor-not-allowed disabled:opacity-50 dark:border-rd-dark-text/30 dark:text-rd-dark-text"
       >
-        <span className="block font-mono text-sm font-bold">
+        <span className="block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-rd-muted group-hover:text-rd-orange dark:text-rd-dark-muted">
+          Safe
+        </span>
+        <span className="mt-1 block font-serif text-lg font-bold">
           Deliver {cargo}
         </span>
-        <span className="mt-0.5 block text-[11px] font-medium text-white/75">
+        <span className="mt-0.5 block text-[11px] font-medium text-rd-muted dark:text-rd-dark-muted">
           Lock it in. Delivery {nextWordNumber} starts at 0.
         </span>
       </button>
@@ -45,12 +48,15 @@ export const DeliveryDecision = ({
         type="button"
         onClick={onFly}
         disabled={busy}
-        className="bg-rd-orange p-3 text-left text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="group bg-rd-orange p-3 text-left text-white transition-colors hover:bg-rd-orange-hover disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span className="block font-mono text-sm font-bold">
+        <span className="block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-white/70">
+          Risk
+        </span>
+        <span className="mt-1 block font-serif text-lg font-bold">
           Fly on with {cargo}
         </span>
-        <span className="mt-0.5 block text-[11px] font-medium text-white/75">
+        <span className="mt-0.5 block text-[11px] font-medium text-white/80">
           Double stakes. Perfect flight +1.
           {banked > 0 ? ' Risk 1 banked crate.' : ''}
         </span>

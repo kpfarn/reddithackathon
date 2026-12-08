@@ -356,7 +356,7 @@ export const CargoJourney = ({
             strokeWidth={1.5}
           />
           <path
-            d="M52 190 C56 182 72 180 102 184 L118 190 L102 196 C72 200 56 198 52 190 Z"
+            d="M52 190 C58 182 76 180 96 184 C106 186 113 189 116 193 C118 196 116 198 111 199 C92 201 70 200 58 197 C52 195 50 192 52 190 Z"
             fill={MAP.cream}
             stroke={MAP.ink}
             strokeWidth={2}

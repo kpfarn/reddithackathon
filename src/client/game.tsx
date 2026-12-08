@@ -270,7 +270,7 @@ const GameApp = () => {
           </div>
           <div className="mt-2 flex items-end justify-between gap-3">
             <div>
-              <h1 className="font-serif text-2xl font-bold leading-none text-rd-text dark:text-rd-dark-text">
+              <h1 className="font-serif text-3xl font-bold leading-none tracking-tight text-rd-text dark:text-rd-dark-text">
                 Mother Tongue
               </h1>
               <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
@@ -297,34 +297,34 @@ const GameApp = () => {
               </button>
             </div>
           </div>
-          <div className="mt-3 grid grid-cols-3 divide-x divide-rd-text/20 border-t border-rd-text/20 pt-2 text-center dark:divide-rd-dark-text/20 dark:border-rd-dark-text/20">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
+          <dl className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-rd-text/20 pt-2 dark:border-rd-dark-text/20">
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-[9px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
                 Crates
-              </p>
-              <p className="mt-0.5 font-mono text-base font-bold tabular-nums">
+              </dt>
+              <dd className="font-mono text-sm font-bold tabular-nums">
                 {formatCargo(displayCargo)}
-              </p>
+              </dd>
             </div>
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-[9px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
                 Collection
-              </p>
-              <p className="mt-0.5 font-mono text-base font-bold tabular-nums">
+              </dt>
+              <dd className="font-mono text-sm font-bold tabular-nums">
                 {collection.collected.length}/{collection.total}
-              </p>
+              </dd>
             </div>
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-[9px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
                 Streak
-              </p>
-              <p className="mt-0.5 font-mono text-base font-bold tabular-nums">
+              </dt>
+              <dd className="font-mono text-sm font-bold tabular-nums">
                 {data.streak.count > 0
                   ? `${data.streak.count} day${data.streak.count === 1 ? '' : 's'}`
                   : '—'}
-              </p>
+              </dd>
             </div>
-          </div>
+          </dl>
         </header>
 
         {result ? null : <CommunityTarget target={data.target} />}
