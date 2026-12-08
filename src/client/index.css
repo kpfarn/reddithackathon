@@ -165,27 +165,6 @@
   animation: hud-crate-pop 0.35s ease-out;
 }
 
-@keyframes flight-trail {
-  0% {
-    stroke-dashoffset: 491.16;
-    opacity: 0;
-  }
-  4% {
-    opacity: 1;
-  }
-  96% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-}
-
-.flight-trail {
-  animation: flight-trail 9s linear infinite;
-}
-
 @keyframes checkpoint-ping {
   0% {
     opacity: 0;
@@ -243,12 +222,6 @@
 
   .hud-crates {
     animation: none;
-  }
-
-  .flight-trail {
-    opacity: 0;
-    animation: none;
-    stroke-dashoffset: 0;
   }
 
   .cargo-ping {

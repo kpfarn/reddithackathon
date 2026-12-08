@@ -82,7 +82,6 @@ const LAND_PATH =
 const ROUTE_PATH =
   'M80 190 C130 170 170 150 200 150 C240 150 290 170 330 170 C370 170 410 120 450 120 C490 120 520 150 545 150';
 
-const ROUTE_LENGTH = 491.16;
 const CHECKPOINT_DELAYS = [2.0, 4.43, 6.84];
 
 const usePrefersReducedMotion = (): boolean => {
@@ -789,21 +788,11 @@ export const CargoJourney = ({
       <path
         d={ROUTE_PATH}
         fill="none"
-        stroke={MAP.ink}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeDasharray="2 8"
-        opacity={0.22}
-      />
-      <path
-        d={ROUTE_PATH}
-        fill="none"
         stroke={MAP.coral}
-        strokeWidth={3}
+        strokeWidth={2.5}
         strokeLinecap="round"
-        strokeDasharray={ROUTE_LENGTH}
-        strokeDashoffset={ROUTE_LENGTH}
-        className="flight-trail"
+        strokeDasharray="3 7"
+        opacity={0.55}
       />
 
       {CHECKPOINTS.map((checkpoint) => (
@@ -831,7 +820,7 @@ export const CargoJourney = ({
           />
         )}
         <g transform="translate(-80 -190)">
-          <g transform="translate(18 146)">
+          <g transform="translate(18 145.5)">
             <PlaneGlyph>
               <g className="cargo-crate-one">
                 <Crate x={54} />
