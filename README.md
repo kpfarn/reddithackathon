@@ -85,6 +85,9 @@ into the daily thread so the next player has something to react to.
 - `src/client/components/CommunityTarget.tsx` — the shared delivery target.
 - `src/client/components/Atlas.tsx` — the persistent atlas, progress, and
   personal cultural-item collection map.
+- `public/world-map.svg` — low-resolution Wikimedia Commons basemap for the
+  collection map; country overlay paths are generated in
+  `src/client/components/worldPaths.ts`.
 - `src/client/components/Results.tsx` — crate total, route review, delivered
   stamps, target, leaderboard, share, and daily-thread comment.
 

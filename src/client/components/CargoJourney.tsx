@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Crate, PlaneGlyph } from './PlaneGlyph';
 
 type CargoJourneyProps = {
   word?: string;
@@ -295,69 +296,16 @@ export const CargoJourney = ({
           />
         )}
         <g transform="translate(-80 -190)">
-          <g className="cargo-crate-one">
-            <rect
-              x={74}
-              y={168}
-              width={12}
-              height={12}
-              fill={MAP.orangeSoft}
-              stroke={MAP.ink}
-              strokeWidth={1.5}
-            />
-            <path d="M74 174 H86" stroke={MAP.coral} strokeWidth={1.5} />
-            <path
-              d="M80 168 V180"
-              stroke={MAP.ink}
-              strokeWidth={1}
-              opacity={0.4}
-            />
+          <g transform="translate(24 146)">
+            <PlaneGlyph>
+              <g className="cargo-crate-one">
+                <Crate x={54} />
+              </g>
+              <g className="cargo-crate-two">
+                <Crate x={70} />
+              </g>
+            </PlaneGlyph>
           </g>
-          <g className="cargo-crate-two">
-            <rect
-              x={90}
-              y={168}
-              width={12}
-              height={12}
-              fill={MAP.orangeSoft}
-              stroke={MAP.ink}
-              strokeWidth={1.5}
-            />
-            <path d="M90 174 H102" stroke={MAP.coral} strokeWidth={1.5} />
-            <path
-              d="M96 168 V180"
-              stroke={MAP.ink}
-              strokeWidth={1}
-              opacity={0.4}
-            />
-          </g>
-          <path
-            d="M76 192 L62 208 L100 196 Z"
-            fill={MAP.coral}
-            stroke={MAP.ink}
-            strokeWidth={1.5}
-          />
-          <path
-            d="M54 190 L42 196 L60 194 Z"
-            fill={MAP.coral}
-            stroke={MAP.ink}
-            strokeWidth={1.5}
-          />
-          <path
-            d="M54 186 L46 170 L66 182 Z"
-            fill={MAP.coral}
-            stroke={MAP.ink}
-            strokeWidth={1.5}
-          />
-          <path
-            d="M52 190 C58 182 76 180 96 184 C108 186 116 190 119 195 C120 197 118 199 114 199 C94 201 70 200 58 197 C52 195 50 192 52 190 Z"
-            fill={MAP.cream}
-            stroke={MAP.ink}
-            strokeWidth={2}
-          />
-          <rect x={68} y={188} width={6} height={4} fill={MAP.blue} />
-          <rect x={80} y={188} width={6} height={4} fill={MAP.blue} />
-          <rect x={92} y={188} width={6} height={4} fill={MAP.blue} />
         </g>
       </g>
 
