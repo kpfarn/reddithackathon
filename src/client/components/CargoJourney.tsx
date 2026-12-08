@@ -407,6 +407,23 @@ const Cloud = ({
   />
 );
 
+const Sun = ({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <circle r={12} fill={MAP.orangeSoft} stroke={MAP.ink} strokeWidth={1.5} />
+    {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+      <path
+        key={angle}
+        d="M0 -17 V-22"
+        fill="none"
+        stroke={MAP.coral}
+        strokeWidth={2}
+        strokeLinecap="round"
+        transform={`rotate(${angle})`}
+      />
+    ))}
+  </g>
+);
+
 const Bird = ({ x, y }: { x: number; y: number }) => (
   <path
     transform={`translate(${x} ${y})`}
@@ -551,11 +568,12 @@ export const CargoJourney = ({
       <Tree x={365} y={208} scale={0.7} />
       <Cactus x={420} y={214} scale={0.8} />
       <Cactus x={492} y={202} scale={0.7} />
-      <City x={552} y={188} scale={0.9} />
-      <Palm x={585} y={205} scale={0.55} />
+      <City x={590} y={205} scale={0.65} />
+      <Palm x={512} y={212} scale={0.5} />
 
       <Cloud x={330} y={34} scale={0.9} />
-      <Cloud x={535} y={42} scale={0.65} />
+      <Cloud x={470} y={30} scale={0.55} />
+      <Sun x={560} y={48} scale={0.8} />
       <Bird x={250} y={82} />
       <Bird x={405} y={62} />
       <Bird x={488} y={88} />
@@ -664,26 +682,35 @@ export const CargoJourney = ({
         </g>
       ))}
 
+      <path
+        d="M545 164 V150"
+        fill="none"
+        stroke={MAP.green}
+        strokeWidth={2}
+        strokeDasharray="2 5"
+        opacity={0.4}
+      />
+
       <g>
         <circle
           cx={545}
-          cy={100}
-          r={30}
+          cy={190}
+          r={26}
           fill="none"
           stroke={MAP.green}
           strokeWidth={2.5}
           className="cargo-arrive"
         />
         <path
-          d="M545 78 C528 78 518 92 521 106 C524 118 535 125 545 128 C555 125 566 118 569 106 C572 92 562 78 545 78 Z"
+          d="M545 168 C531 168 523 180 525 192 C527 202 536 210 545 214 C554 210 563 202 565 192 C567 180 559 168 545 168 Z"
           fill={MAP.coral}
           stroke={MAP.ink}
           strokeWidth={2.5}
           strokeLinejoin="round"
         />
-        <circle cx={545} cy={96} r={8} fill={MAP.white} />
+        <circle cx={545} cy={188} r={7.5} fill={MAP.white} />
         <path
-          d="M540 96 L544 100 L551 92"
+          d="M540 188 L544 192 L551 184"
           fill="none"
           stroke={MAP.green}
           strokeWidth={2.5}
@@ -692,9 +719,9 @@ export const CargoJourney = ({
         />
         <text
           x={545}
-          y={64}
+          y={162}
           textAnchor="middle"
-          fontSize={18}
+          fontSize={15}
           fontWeight={700}
           fontFamily="inherit"
           fill={MAP.ink}
