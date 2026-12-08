@@ -50,8 +50,8 @@ const CHECKPOINTS: Checkpoint[] = [
   {
     x: 200,
     y: 150,
-    badgeY: 100,
-    label: 'LANGUAGE LAYOVER',
+    badgeY: 190,
+    label: 'LANGUAGE',
     icon: 'language',
     color: MAP.blue,
     soft: MAP.blueSoft,
@@ -59,8 +59,8 @@ const CHECKPOINTS: Checkpoint[] = [
   {
     x: 330,
     y: 170,
-    badgeY: 120,
-    label: 'MEANING LAYOVER',
+    badgeY: 190,
+    label: 'MEANING',
     icon: 'book',
     color: MAP.green,
     soft: MAP.greenSoft,
@@ -68,8 +68,8 @@ const CHECKPOINTS: Checkpoint[] = [
   {
     x: 450,
     y: 120,
-    badgeY: 70,
-    label: 'HOME LAYOVER',
+    badgeY: 190,
+    label: 'HOME',
     icon: 'home',
     color: MAP.coral,
     soft: MAP.orangeSoft,
@@ -675,7 +675,7 @@ export const CargoJourney = ({
           className="cargo-arrive"
         />
         <path
-          d="M545 78 C530 96 524 106 545 122 C566 106 560 96 545 78 Z"
+          d="M545 78 C528 78 518 92 521 106 C524 118 535 125 545 128 C555 125 566 118 569 106 C572 92 562 78 545 78 Z"
           fill={MAP.coral}
           stroke={MAP.ink}
           strokeWidth={2.5}
