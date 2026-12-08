@@ -541,13 +541,15 @@ const CLOUD_LETTERS: Record<string, [number, number][]> = {
     [4, 0],
     [6, 0],
     [8, 2],
-    [8, 5],
     [2, 13],
     [4, 13],
     [6, 13],
     [8, 11],
     [5, 7],
     [6, 7],
+    [7, 7],
+    [8, 7],
+    [8, 9],
   ],
   U: [
     [0, 0],
@@ -579,9 +581,17 @@ const CloudLetter = ({
   if (!puffs) return null;
   return (
     <g transform={`translate(${x} ${y})`}>
-      {puffs.map(([px, py], index) => (
-        <circle key={`edge-${index}`} cx={px} cy={py} r={4} fill="#8abfce" />
-      ))}
+      <g transform="translate(1 2)" opacity={0.55}>
+        {puffs.map(([px, py], index) => (
+          <circle
+            key={`shadow-${index}`}
+            cx={px}
+            cy={py}
+            r={3.35}
+            fill="#b9dce7"
+          />
+        ))}
+      </g>
       {puffs.map(([px, py], index) => (
         <circle
           key={`cloud-${index}`}
