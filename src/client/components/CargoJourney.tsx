@@ -604,7 +604,7 @@ const CloudWord = ({ x, y }: { x: number; y: number }) => (
           <CloudLetter
             key={`${line}-${charIndex}`}
             char={char}
-            x={charIndex * 22}
+            x={charIndex * 19}
             y={lineIndex * 30}
           />
         ))
