@@ -3,6 +3,7 @@ import type {
   AtlasResponse,
   CommentResponse,
   DecisionAction,
+  FlairResponse,
   DecisionResponse,
   ErrorResponse,
   FinishResponse,
@@ -18,6 +19,7 @@ export const useGame = () => {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [commented, setCommented] = useState(false);
+  const [flairSet, setFlairSet] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -232,6 +234,36 @@ export const useGame = () => {
     }
   }, []);
 
+  const setFlair = useCallback(async (): Promise<FlairResponse | null> => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const response = await fetch('/api/flair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const payload: FlairResponse | ErrorResponse = await response.json();
+      if (!response.ok || payload.type !== 'flair') {
+        setNotice(
+          payload.type === 'error'
+            ? payload.message
+            : 'Could not set your collection flair.'
+        );
+        return null;
+      }
+
+      setFlairSet(true);
+      return payload;
+    } catch (flairError) {
+      console.error('Mother Tongue flair failed', flairError);
+      setNotice('Could not set your collection flair. Try again.');
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   const refreshAtlas = useCallback(async () => {
     try {
       const response = await fetch('/api/atlas');
@@ -266,6 +298,8 @@ export const useGame = () => {
     finish,
     comment,
     commented,
+    setFlair,
+    flairSet,
     refreshAtlas,
     reload: load,
   } as const;

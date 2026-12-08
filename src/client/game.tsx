@@ -107,6 +107,8 @@ const GameApp = () => {
     finish,
     comment,
     commented,
+    setFlair,
+    flairSet,
     refreshAtlas,
     reload,
   } = useGame();
@@ -186,6 +188,15 @@ const GameApp = () => {
   const handleComment = async () => {
     const response = await comment();
     if (response) showToast(response.message);
+  };
+
+  const handleFlair = async () => {
+    const response = await setFlair();
+    showToast(
+      response
+        ? response.message
+        : 'Could not set flair. This community may not have user flair enabled.'
+    );
   };
 
   const handleShare = async () => {
@@ -445,6 +456,9 @@ const GameApp = () => {
               targetRevealed={revealTarget}
               collection={data.collection}
               stats={data.stats}
+              onFlair={() => void handleFlair()}
+              flairBusy={busy}
+              flairSet={flairSet}
               onClose={() => setAtlasOpen(false)}
             />
           </div>

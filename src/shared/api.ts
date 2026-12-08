@@ -230,6 +230,12 @@ export type CommentResponse = {
   message: string;
 };
 
+export type FlairResponse = {
+  type: 'flair';
+  text: string;
+  message: string;
+};
+
 export type ErrorResponse = {
   type: 'error';
   status: 'error';

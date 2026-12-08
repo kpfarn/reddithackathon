@@ -4,6 +4,7 @@ import type {
   AtlasResponse,
   CommentResponse,
   DecisionRequest,
+  FlairResponse,
   DecisionResponse,
   ErrorResponse,
   FinishResponse,
@@ -573,6 +574,65 @@ api.post('/comment', async (c) => {
     type: 'comment',
     status: 'posted',
     message: 'Your result is in the daily thread.',
+  });
+});
+
+api.post('/flair', async (c) => {
+  const player = getPlayer();
+  if (!player) {
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Log in to set your flair.',
+      },
+      401
+    );
+  }
+
+  const subredditName = context.subredditName;
+  if (!subredditName) {
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message: 'This route is not attached to a community.',
+      },
+      400
+    );
+  }
+
+  const collection = await getCollectionSummary(player.userId);
+  const complete = collection.collected.length === collection.total;
+  const text = complete
+    ? `Cartographer · ${collection.collected.length}/${collection.total}`
+    : `Mother Tongue · ${collection.collected.length}/${collection.total}`;
+
+  try {
+    await reddit.setUserFlair({
+      subredditName,
+      username: player.username,
+      text,
+      backgroundColor: complete ? '#123C4A' : '#B84424',
+      textColor: 'light',
+    });
+  } catch (flairError) {
+    console.error('Mother Tongue flair failed', flairError);
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message:
+          'Could not set flair. This community may not have user flair enabled.',
+      },
+      400
+    );
+  }
+
+  return c.json<FlairResponse>({
+    type: 'flair',
+    text,
+    message: 'Your collection flair is set.',
   });
 });
 

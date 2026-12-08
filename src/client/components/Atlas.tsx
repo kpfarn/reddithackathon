@@ -26,6 +26,9 @@ type AtlasProps = {
     perfectFlights: number;
   };
   onClose?: () => void;
+  onFlair?: () => void;
+  flairBusy?: boolean;
+  flairSet?: boolean;
   showHeader?: boolean;
 };
 
@@ -118,6 +121,9 @@ export const Atlas = ({
   collection,
   stats,
   onClose,
+  onFlair,
+  flairBusy = false,
+  flairSet = false,
   showHeader = true,
 }: AtlasProps) => {
   return (
@@ -165,6 +171,16 @@ export const Atlas = ({
         <div className="mt-2">
           <CollectionMap countries={countries} collection={collection} />
         </div>
+        {onFlair ? (
+          <button
+            type="button"
+            onClick={onFlair}
+            disabled={flairBusy}
+            className="mt-2 border border-rd-text/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-rd-text transition-colors hover:border-rd-orange hover:text-rd-orange disabled:cursor-not-allowed disabled:opacity-50 dark:border-rd-dark-text/30 dark:text-rd-dark-text"
+          >
+            {flairSet ? 'Update flair' : 'Wear collection flair'}
+          </button>
+        ) : null}
       </div>
 
       <div className="mt-4 space-y-3">

@@ -18,7 +18,9 @@ old meaning, home country.
 - **Perfect word route:** get all three layovers right to deliver that country’s
   cultural item.
 - **Collection:** delivered items are saved to a persistent stampbook by
-  country. Open the atlas to see your collection on a world map.
+  country. Open the atlas to see your collection on a world map, and optionally
+  wear a community flair that shows your collection count. At 34/34 it becomes a
+  Cartographer flair.
 - **Shared atlas:** every home guess fills a thread, right or wrong.
 
 A run is two deliveries, six layovers, about a minute. The final crate count
@@ -30,8 +32,9 @@ is your score.
 - One clear loop: each layover either loads or loses a crate.
 - One clear decision: deliver to lock crates, or fly on for double stakes,
   a perfect-flight bonus, and a banked-crate risk.
-- The shared atlas, daily leaderboard, persistent collection, and daily-thread
-  comments give people reasons to come back.
+- The shared atlas, daily leaderboard, persistent collection, optional collection
+  flair, and daily-thread comments give people reasons to come back.
+- The daily post opens with a discussion prompt, so results have a natural home.
 - 365 words, 34 countries, and 56 language threads, with no content pipeline
   required.
 - A persistent cultural-item collection gives players a reason to return after
@@ -71,8 +74,10 @@ into the daily thread so the next player has something to react to.
 - `src/server/core/storage.ts` — Redis-backed day state, crates, streaks,
   leaderboard, persistent atlas, cultural-item collection, daily-thread comment
   flags, and lightweight starts / deliver / fly-on / perfect-flight counters.
+- `src/server/core/post.ts` — the daily post text, fallback, and seeded
+  discussion comment.
 - `src/server/core/target.ts` — the daily delivery target country.
-- `src/server/routes/api.ts` — init / guess / decide / finish / comment /
+- `src/server/routes/api.ts` — init / guess / decide / finish / comment / flair /
   atlas / teaser.
 - `src/client/game.tsx` — the expanded courier run.
 - `src/client/splash.tsx` — the inline feed card.
@@ -83,8 +88,8 @@ into the daily thread so the next player has something to react to.
 - `src/client/components/DeliveryDecision.tsx` — deliver-or-fly choice.
 - `src/client/components/WordCard.tsx` — the delivery card with three layovers.
 - `src/client/components/CommunityTarget.tsx` — the shared delivery target.
-- `src/client/components/Atlas.tsx` — the persistent atlas, progress, and
-  personal cultural-item collection map.
+- `src/client/components/Atlas.tsx` — the persistent atlas, progress, personal
+  collection map, and opt-in collection flair action.
 - `public/world-map.svg` — low-resolution Wikimedia Commons basemap for the
   collection map; country overlay paths are generated in
   `src/client/components/worldPaths.ts`.
@@ -160,5 +165,5 @@ Node 24 is required (see `.nvmrc`).
 - The bank is 365 words across 34 countries and 56 language threads. Add words
   to `src/shared/baseWords.ts` or `src/shared/extraWords.ts` and the atlas,
   options, and daily rotation update automatically.
-- Possible next steps: flair for rare stamps or completed countries, archive
-  browsing, sound design, and a community-submitted word queue.
+- Possible next steps: archive browsing, sound design, and a community-submitted
+  word queue.
