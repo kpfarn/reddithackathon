@@ -36,7 +36,9 @@ export const CollectionMap = ({
         src="/world-map.svg"
         alt=""
         aria-hidden="true"
-        className="block w-full"
+        width={950}
+        height={620}
+        className="block h-auto w-full"
         draggable={false}
       />
       <svg
