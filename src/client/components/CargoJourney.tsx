@@ -815,17 +815,17 @@ export const CargoJourney = ({
           <animateMotion
             path={ROUTE_PATH}
             dur="9s"
-            repeatCount="indefinite"
+            fill="freeze"
             rotate="auto"
           />
         )}
         <g transform="translate(-80 -190)">
           <g transform="translate(18 145.5)">
             <PlaneGlyph>
-              <g className="cargo-crate-one">
+              <g>
                 <Crate x={54} />
               </g>
-              <g className="cargo-crate-two">
+              <g>
                 <Crate x={70} />
               </g>
             </PlaneGlyph>

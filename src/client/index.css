@@ -86,70 +86,6 @@
   }
 }
 
-@keyframes cargo-fade {
-  0% {
-    opacity: 0;
-  }
-  4% {
-    opacity: 1;
-  }
-  96% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.cargo-route {
-  opacity: 0;
-  animation: cargo-fade 9s cubic-bezier(0.45, 0, 0.2, 1) infinite;
-}
-
-@keyframes cargo-crate-one {
-  0%,
-  25% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  27% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  79% {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
-  84%,
-  100% {
-    opacity: 0;
-    transform: translate(-14px, 24px) rotate(18deg);
-  }
-}
-
-.cargo-crate-one {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: cargo-crate-one 9s linear infinite;
-}
-
-@keyframes cargo-crate-two {
-  0%,
-  52% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  54%,
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cargo-crate-two {
-  animation: cargo-crate-two 9s linear infinite;
-}
-
 @keyframes hud-crate-pop {
   0% {
     opacity: 0;
@@ -182,7 +118,7 @@
 
 .cargo-ping {
   opacity: 0;
-  animation: checkpoint-ping 9s ease-out infinite;
+  animation: checkpoint-ping 9s ease-out 1;
 }
 
 @keyframes destination-ping {
@@ -200,26 +136,10 @@
 
 .cargo-arrive {
   opacity: 0;
-  animation: destination-ping 9s ease-out infinite;
+  animation: destination-ping 9s ease-out 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cargo-route {
-    opacity: 1;
-    animation: none;
-  }
-
-  .cargo-crate-one {
-    opacity: 0;
-    animation: none;
-  }
-
-  .cargo-crate-two {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-
   .hud-crates {
     animation: none;
   }
