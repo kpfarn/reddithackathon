@@ -605,8 +605,16 @@ const CloudLetter = ({
   );
 };
 
-const CloudWord = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x} ${y})`}>
+const CloudWord = ({
+  x,
+  y,
+  scale = 1,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+}) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
     {['MOTHER', 'TONGUE'].map((line, lineIndex) =>
       line
         .split('')
@@ -771,9 +779,9 @@ export const CargoJourney = ({
 
       <Cloud x={330} y={34} scale={0.9} />
       <Cloud x={470} y={30} scale={0.55} />
-      <CloudWord x={95} y={16} />
+      <CloudWord x={68} y={18} scale={2} />
       <Sun x={560} y={48} scale={0.8} />
-      <Bird x={295} y={82} />
+      <Bird x={340} y={78} />
       <Bird x={405} y={62} />
       <Bird x={488} y={88} />
 
