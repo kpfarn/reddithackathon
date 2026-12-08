@@ -9,7 +9,7 @@ export const createPost = async (dayKey = getDayKey()) => {
     entry: 'default',
     postData: { dayKey },
     textFallback: {
-      text: `Mother Tongue #${puzzleNumber}: three words, nine layovers, one shared atlas. Load crates on every right answer, choose when to deliver, and collect three cultural items. Tap to play.`,
+      text: `Mother Tongue #${puzzleNumber}: two words, six layovers, one shared atlas. Load crates on every right answer, choose when to deliver, and collect two cultural items. Tap to play.`,
     },
   });
 };

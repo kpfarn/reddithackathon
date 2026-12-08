@@ -64,7 +64,7 @@ export const Results = ({
             </span>
           </p>
           <p className="mt-1 font-mono text-xs text-rd-muted dark:text-rd-dark-muted">
-            {result.correctSteps}/9 layovers correct
+            {result.correctSteps}/6 layovers correct
           </p>
           <p className="mt-0.5 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
             The leaderboard ranks crates, not layovers.
@@ -96,6 +96,9 @@ export const Results = ({
         <p className="mt-1 font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
           Small celebrations from each word’s home country. Perfect routes
           deliver them.
+        </p>
+        <p className="mt-1 font-mono text-[10px] text-rd-muted dark:text-rd-dark-muted">
+          {`Collection ${result.collection.collected.length}/${result.collection.total}`}
         </p>
         <div className="mt-2 grid grid-cols-1 divide-y divide-rd-text/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-rd-dark-text/20">
           {result.review.map((word) => {
@@ -143,7 +146,13 @@ export const Results = ({
         <p className="mt-2 text-xs text-rd-muted dark:text-rd-dark-muted">
           {exploredThreads} language thread
           {exploredThreads === 1 ? '' : 's'} traced this run ·{' '}
-          {result.stats.players} players · {result.stats.solves} correct layovers
+          {result.stats.players} players · {result.stats.solves} correct
+          layovers
+        </p>
+        <p className="mt-1 font-mono text-[10px] text-rd-muted dark:text-rd-dark-muted">
+          {result.stats.starts} starts · {result.stats.deliveries} delivered ·{' '}
+          {result.stats.flies} flew on · {result.stats.perfectFlights} perfect
+          flights
         </p>
         <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
           {result.atlas.discovered === 0

@@ -85,6 +85,7 @@ export const useGame = () => {
             countries,
             atlas: payload.atlas,
             target: payload.target,
+            collection: payload.collection,
             progress: payload.progress,
           };
         });
@@ -168,6 +169,7 @@ export const useGame = () => {
               ...previous,
               atlas: payload.atlas,
               target: payload.target,
+              collection: payload.collection,
               streak: payload.streak,
               rank: payload.rank,
               leaderboard: payload.leaderboard,
@@ -177,8 +179,8 @@ export const useGame = () => {
                 completed: true,
                 cargo: payload.cargo,
                 banked: payload.banked,
-                wordIndex: 3,
-                settledWords: 3,
+                wordIndex: previous.words.length,
+                settledWords: previous.words.length,
                 awaitingDecision: false,
                 dailyTotal: payload.cargo,
                 doubleNext: false,
@@ -210,6 +212,7 @@ export const useGame = () => {
               countries: payload.countries,
               atlas: payload.atlas,
               target: payload.target,
+              collection: payload.collection,
               stats: payload.stats,
             }
           : previous

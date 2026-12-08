@@ -26,8 +26,6 @@ export type DayProgress = {
   awaitingDecision: boolean;
   dailyTotal: number;
   doubleNext: boolean;
-  isBoss: boolean;
-  isGrandBoss: boolean;
 };
 
 export type DailyWord = {
@@ -84,6 +82,11 @@ export type AtlasSummary = {
   recent: RecentDiscovery[];
 };
 
+export type CollectionSummary = {
+  collected: string[];
+  total: number;
+};
+
 export type StreakInfo = {
   count: number;
   best: number;
@@ -108,9 +111,14 @@ export type InitResponse = {
   streak: StreakInfo;
   leaderboard: LeaderboardEntry[];
   rank: number | null;
+  collection: CollectionSummary;
   stats: {
     players: number;
     solves: number;
+    starts: number;
+    deliveries: number;
+    flies: number;
+    perfectFlights: number;
   };
 };
 
@@ -123,6 +131,7 @@ export type TeaserResponse = {
   target: AtlasTarget;
   streak: StreakInfo;
   rank: number | null;
+  collection: CollectionSummary;
 };
 
 export type GuessRequest = {
@@ -146,6 +155,7 @@ export type GuessResponse = {
   country: CountryProgress | null;
   atlas: AtlasSummary;
   target: AtlasTarget;
+  collection: CollectionSummary;
   wordComplete: boolean;
   awaitingDecision: boolean;
   completed: boolean;
@@ -184,12 +194,17 @@ export type FinishResponse = {
   streak: StreakInfo;
   atlas: AtlasSummary;
   target: AtlasTarget;
+  collection: CollectionSummary;
   shareText: string;
   leaderboard: LeaderboardEntry[];
   review: ReviewWord[];
   stats: {
     players: number;
     solves: number;
+    starts: number;
+    deliveries: number;
+    flies: number;
+    perfectFlights: number;
   };
 };
 
@@ -198,9 +213,14 @@ export type AtlasResponse = {
   countries: CountryProgress[];
   atlas: AtlasSummary;
   target: AtlasTarget;
+  collection: CollectionSummary;
   stats: {
     players: number;
     solves: number;
+    starts: number;
+    deliveries: number;
+    flies: number;
+    perfectFlights: number;
   };
 };
 

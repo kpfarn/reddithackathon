@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'mt4:how-to-play:v1';
+const STORAGE_KEY = 'mt5:how-to-play:v1';
 
 export const hasSeenHowToPlay = (): boolean => {
   try {

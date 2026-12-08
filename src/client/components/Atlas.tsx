@@ -2,9 +2,11 @@ import { REGION_ORDER } from '../../shared/content';
 import type {
   AtlasSummary,
   AtlasTarget,
+  CollectionSummary,
   CountryProgress,
   CountryThread,
 } from '../../shared/api';
+import { getCulturalItem } from '../../shared/culture';
 import { getAtlasPercent, getCountryPercent } from '../../shared/game';
 import { CommunityTarget } from './CommunityTarget';
 import { ProgressBar } from './ProgressBar';
@@ -13,6 +15,7 @@ type AtlasProps = {
   countries: CountryProgress[];
   atlas: AtlasSummary;
   target: AtlasTarget;
+  collection: CollectionSummary;
   stats: { players: number; solves: number };
   onClose?: () => void;
   showHeader?: boolean;
@@ -106,6 +109,7 @@ export const Atlas = ({
   countries,
   atlas,
   target,
+  collection,
   stats,
   onClose,
   showHeader = true,
@@ -141,6 +145,40 @@ export const Atlas = ({
 
       <div className="mt-3">
         <CommunityTarget target={target} />
+      </div>
+
+      <div className="mt-4 border-y border-rd-text/20 py-3 dark:border-rd-dark-text/20">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <h3 className="font-serif text-sm font-bold text-rd-text dark:text-rd-dark-text">
+            Your collection
+          </h3>
+          <span className="font-mono font-bold tabular-nums text-rd-orange">
+            {collection.collected.length}/{collection.total}
+          </span>
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
+          {countries.map((country) => {
+            const item = getCulturalItem(country.code);
+            const found = collection.collected.includes(country.code);
+            return (
+              <div
+                key={country.code}
+                className={[
+                  'flex min-w-0 items-center gap-1.5 text-xs',
+                  found
+                    ? 'text-rd-text dark:text-rd-dark-text'
+                    : 'text-rd-faint dark:text-rd-dark-faint',
+                ].join(' ')}
+                title={`${country.name}: ${found ? 'collected' : 'not collected'}`}
+              >
+                <span aria-hidden="true">{country.flag}</span>
+                <span aria-hidden="true">{item.emoji}</span>
+                <span className="truncate">{item.name}</span>
+                <span className="ml-auto text-[10px]">{found ? '✓' : '·'}</span>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <div className="mt-4 space-y-3">

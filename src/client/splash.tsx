@@ -71,7 +71,7 @@ const Splash = () => {
         <CargoJourney word={teaser?.word ?? 'word'} />
       </div>
       <p className="mt-1.5 text-center text-[11px] text-rd-muted dark:text-rd-dark-muted">
-        3 deliveries · 9 layovers
+        2 deliveries · 6 layovers
       </p>
 
       {teaser ? (
@@ -108,6 +108,12 @@ const Splash = () => {
           percent={atlasPercent}
           label="Community atlas thread discovery"
         />
+        <p className="mt-1 font-mono text-[10px] text-rd-muted dark:text-rd-dark-muted">
+          Collection{' '}
+          {teaser
+            ? `${teaser.collection.collected.length}/${teaser.collection.total}`
+            : '—'}
+        </p>
       </div>
 
       <button
@@ -115,7 +121,7 @@ const Splash = () => {
         onClick={(event) => requestExpandedMode(event.nativeEvent, 'game')}
         className="mt-4 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-white"
       >
-        Play today’s 3 words
+        Play today’s 2 words
       </button>
       <p className="mt-2 text-center font-serif text-[11px] italic text-rd-muted dark:text-rd-dark-muted">
         Misses still reveal the route.

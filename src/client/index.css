@@ -124,6 +124,21 @@
   animation: cargo-crate-two 9s linear infinite;
 }
 
+@keyframes hud-crate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hud-crates {
+  animation: hud-crate-pop 0.35s ease-out;
+}
+
 @keyframes flight-trail {
   0% {
     stroke-dashoffset: 491.16;
@@ -197,6 +212,10 @@
   .cargo-crate-two {
     opacity: 1;
     transform: none;
+    animation: none;
+  }
+
+  .hud-crates {
     animation: none;
   }
 

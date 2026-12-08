@@ -4,21 +4,23 @@ A daily word game for Reddit, built with Devvit Web.
 
 ## How to play
 
-Three borrowed words. Guess each one’s route back to English: source language,
+Two borrowed words. Guess each one’s route back to English: source language,
 old meaning, home country.
 
 - **Right layover:** +1 crate.
 - **Missed layover:** −1 crate, never below 0.
 - **Delivery target:** a correct home answer in the target country loads +1
   bonus crate.
-- **After deliveries 1 and 2:** **Deliver** locks your crates in. **Fly on**
+- **After delivery 1:** **Deliver** locks your crates in. **Fly on**
   doubles the next delivery’s swings, pays +1 for a perfect flight, and risks
   1 banked crate if that delivery is not perfect.
 - **Perfect word route:** get all three layovers right to deliver that country’s
   cultural item.
+- **Collection:** delivered items are saved to a persistent stampbook by
+  country. Open the atlas to see your collection.
 - **Shared atlas:** every home guess fills a thread, right or wrong.
 
-A run is three deliveries, nine layovers, about a minute. The final crate count
+A run is two deliveries, six layovers, about a minute. The final crate count
 is your score.
 
 ## Why it works
@@ -28,31 +30,39 @@ is your score.
 - One clear decision: deliver to lock crates, or fly on for double stakes,
   a perfect-flight bonus, and a banked-crate risk.
 - The shared atlas and daily leaderboard give people a reason to come back.
-- 63 words, 34 countries, and 47 language threads, with no content pipeline
+- 365 words, 34 countries, and 56 language threads, with no content pipeline
   required.
+- A persistent cultural-item collection gives players a reason to return after
+  the daily run.
 
 ## Try it (judge quick start)
 
 ```bash
 npm install
 npm run dev        # playtest on the development subreddit
+npm run test:unit  # crate math, risk, and the 365-word bank
 ```
 
-Open the daily post and tap **Play today’s 3 words**. The first-run rules sheet
+Open the daily post and tap **Play today’s 2 words**. The first-run rules sheet
 can be reopened from the header. Every right answer loads a crate; every miss
-loses one. Finish all three deliveries to see the crate result, delivered items,
+loses one. Finish both deliveries to see the crate result, delivered items,
 daily leaderboard, route review, and atlas progress.
 
 ## How the game works
 
-- `src/shared/content.ts` — the content bank: words, languages, countries,
-  literals, notes, and the language-thread graph.
-- `src/shared/game.ts` — daily selection, option generation, crate scoring,
-  atlas progress, share text.
+- `src/shared/content.ts` — the content graph: countries, language threads, and
+  the combined word bank.
+- `src/shared/baseWords.ts` — the original 63-word core bank.
+- `src/shared/extraWords.ts` — the 302-word expansion, generated from short
+  source notes.
+- `src/shared/game.ts` — daily selection, option generation, atlas progress,
+  share text.
+- `src/shared/crates.ts` — crate math and the fly-on risk calculation.
 - `src/shared/culture.ts` — one small cultural item per country, revealed when a
   word’s route is perfected.
 - `src/server/core/storage.ts` — Redis-backed day state, crates, streaks,
-  leaderboard, and the persistent atlas.
+  leaderboard, persistent atlas, cultural-item collection, and lightweight
+  starts / deliver / fly-on / perfect-flight counters.
 - `src/server/core/target.ts` — the daily delivery target country.
 - `src/server/routes/api.ts` — init / guess / finish / atlas / teaser.
 - `src/client/game.tsx` — the expanded courier run.
@@ -64,7 +74,8 @@ daily leaderboard, route review, and atlas progress.
 - `src/client/components/DeliveryDecision.tsx` — deliver-or-fly choice.
 - `src/client/components/WordCard.tsx` — the delivery card with three layovers.
 - `src/client/components/CommunityTarget.tsx` — the shared delivery target.
-- `src/client/components/Atlas.tsx` — the persistent atlas and progress.
+- `src/client/components/Atlas.tsx` — the persistent atlas, progress, and
+  personal cultural-item collection.
 - `src/client/components/Results.tsx` — crate total, delivered items, target,
   review, leaderboard.
 
@@ -74,7 +85,7 @@ daily leaderboard, route review, and atlas progress.
 - Correct layover: +1 crate (+2 when flying on).
 - Missed layover: −1 crate (−2 when flying on), floor 0.
 - Target-country home answer: +1 bonus crate.
-- After deliveries 1 and 2: deliver locks the working crates in; fly on keeps
+- After delivery 1: deliver locks the working crates in; fly on keeps
   them, doubles the next delivery, pays +1 for a perfect flight, and risks 1
   banked crate if the flown delivery is not perfect.
 - Final score: banked crates + carried crates.
@@ -84,10 +95,12 @@ daily leaderboard, route review, and atlas progress.
 
 Each word carries one small cultural item from its home country. The item is
 delivered only when all three layovers for that word are correct — a perfect run
-delivers all three items, and a missed layover leaves that word’s item behind.
+delivers both items, and a missed layover leaves that word’s item behind. The
+delivered item is also stamped into your persistent collection.
 
 The items are everyday celebrations: food, sport, craft, music, and objects.
-They are not sacred or ceremonial. See `src/shared/culture.ts`.
+They are not sacred or ceremonial. See `src/shared/culture.ts`. The atlas shows
+collected and uncollected stamps for all 34 countries.
 
 ### Atlas model
 
@@ -124,7 +137,7 @@ Node 24 is required (see `.nvmrc`).
   progress for today, for playtesting. It does not clear the community atlas.
 - Old posts keep their own puzzle day and leaderboard; the atlas is shared
   across all of them.
-- Redis keys use the `mt4:` namespace. Older `mt:`, `mt2:`, and `mt3:` playtest state is ignored, so
+- Redis keys use the `mt5:` namespace. Older `mt:`, `mt2:`, `mt3:`, and `mt4:` playtest state is ignored, so
   a stale “already played today” state will not block the new build.
 
 ## Notes and next steps

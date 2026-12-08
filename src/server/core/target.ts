@@ -26,7 +26,7 @@ export const getDailyTarget = async (
 ): Promise<AtlasTarget> => {
   const discovered = discoveredInput ?? (await getDiscoveredThreads());
   const countries = getCountriesProgress(discovered);
-  const key = `mt4:day:${dayKey}:target`;
+  const key = `mt5:day:${dayKey}:target`;
   const stored = await redis.get(key);
   let code = stored;
 

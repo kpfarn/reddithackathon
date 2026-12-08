@@ -18,41 +18,19 @@ import type {
 
 const MS_PER_DAY = 86_400_000;
 const LAUNCH_DAY = '2026-12-05';
-const WORDS_PER_DAY = 3;
+export const WORDS_PER_DAY = 2;
 
-export const CRATE_START = 0;
-export const CRATE_FLOOR = 0;
-export const TARGET_BONUS_CRATES = 1;
-
-export const getIsGrandBoss = (dayKey: string): boolean => {
-  const date = new Date(`${dayKey}T00:00:00.000Z`);
-  return !Number.isNaN(date.getTime()) && date.getUTCDay() === 0;
-};
+export {
+  CRATE_FLOOR,
+  CRATE_START,
+  TARGET_BONUS_CRATES,
+  applyCrateChange,
+  getFlightRisk,
+} from './crates';
+export type { CrateChange, FlightRisk } from './crates';
 
 export const formatCargo = (value: number): string =>
   Math.round(value).toLocaleString('en-US');
-
-export type CrateChange = {
-  nextCargo: number;
-  delta: number;
-  targetBonus: number;
-};
-
-export const applyCrateChange = (
-  crates: number,
-  correct: boolean,
-  targetBonus: boolean,
-  multiplier = 1
-): CrateChange => {
-  const swing = (correct ? 1 : -1) * multiplier;
-  const bonus = correct && targetBonus ? TARGET_BONUS_CRATES : 0;
-  const nextCargo = Math.max(CRATE_FLOOR, crates + swing + bonus);
-  return {
-    nextCargo,
-    delta: nextCargo - crates,
-    targetBonus: bonus,
-  };
-};
 
 export const STEP_ORDER: GuessStep[] = ['origin', 'meaning', 'country'];
 
@@ -295,7 +273,7 @@ export const formatShareText = (
   return [
     `Mother Tongue #${puzzleNumber} · ${formatCargo(progress.dailyTotal)} crates`,
     ...rows,
-    `${progress.correctSteps}/9 correct · Atlas ${atlas.discovered}/${atlas.total}${
+    `${progress.correctSteps}/${WORDS_PER_DAY * 3} correct · Atlas ${atlas.discovered}/${atlas.total}${
       community ? ` · r/${community}` : ''
     }`,
     `Cultural cargo: ${culturalCargo}`,

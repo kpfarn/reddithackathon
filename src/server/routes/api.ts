@@ -13,9 +13,10 @@ import type {
   StreakInfo,
   TeaserResponse,
 } from '../../shared/api';
-import { getCountryMeta, getWord } from '../../shared/content';
+import { COUNTRY_LIST, getCountryMeta, getWord } from '../../shared/content';
 import {
   STEP_ORDER,
+  WORDS_PER_DAY,
   allAnswered,
   applyCrateChange,
   buildDailyPuzzle,
@@ -24,6 +25,7 @@ import {
   getAnswerField,
   getCountriesProgress,
   getDayKey,
+  getFlightRisk,
   getStepAnswer,
   getStepAnswerLabel,
   toDailyWord,
@@ -35,12 +37,17 @@ import {
   isWordComplete,
 } from '../core/progress';
 import {
+  collectItems,
   discoverThread,
   getAtlasState,
   getAtlasSummary,
+  getCollectionSummary,
   getLeaderboard,
   getRankForUser,
   getStats,
+  recordDecision,
+  recordPerfectFlight,
+  recordStart,
   getStreak,
   loadDayState,
   recordFinish,
@@ -96,7 +103,7 @@ api.get('/init', async (c) => {
 
   const dayKey = getDayKeyFromContext();
   const puzzle = buildDailyPuzzle(dayKey);
-  const [state, atlasState, streak, leaderboard, stats, rank] =
+  const [state, atlasState, streak, leaderboard, stats, rank, collection] =
     await Promise.all([
       loadDayState(dayKey, player.userId),
       getAtlasState(),
@@ -104,6 +111,8 @@ api.get('/init', async (c) => {
       getLeaderboard(dayKey),
       getStats(),
       getRankForUser(dayKey, player.userId),
+      getCollectionSummary(player.userId),
+      recordStart(player.userId),
     ]);
   const target = await getDailyTarget(dayKey, atlasState.discovered);
 
@@ -116,10 +125,11 @@ api.get('/init', async (c) => {
     countries: getCountriesProgress(atlasState.discovered),
     atlas: atlasState.summary,
     target,
-    progress: buildDayProgress(puzzle.words, state, dayKey),
+    progress: buildDayProgress(puzzle.words, state),
     streak,
     leaderboard,
     rank,
+    collection,
     stats,
   });
 });
@@ -128,10 +138,13 @@ api.get('/teaser', async (c) => {
   const dayKey = getDayKeyFromContext();
   const puzzle = buildDailyPuzzle(dayKey);
   const player = getPlayer();
-  const [atlasState, streak, rank] = await Promise.all([
+  const [atlasState, streak, rank, collection] = await Promise.all([
     getAtlasState(),
     player ? getStreak(player.userId) : Promise.resolve({ count: 0, best: 0 }),
     player ? getRankForUser(dayKey, player.userId) : Promise.resolve(null),
+    player
+      ? getCollectionSummary(player.userId)
+      : Promise.resolve({ collected: [], total: COUNTRY_LIST.length }),
   ]);
   const target = await getDailyTarget(dayKey, atlasState.discovered);
 
@@ -144,6 +157,7 @@ api.get('/teaser', async (c) => {
     target,
     streak,
     rank,
+    collection,
   });
 });
 
@@ -235,8 +249,11 @@ api.post('/guess', async (c) => {
     (step) => nextAnswers.get(getAnswerField(entry.id, step)) === true
   );
   const riskActive = wordComplete && state.doubleNext;
-  const perfectFlightBonus = riskActive && perfectWord ? 1 : 0;
-  const bankedLost = riskActive && !perfectWord && state.banked > 0 ? 1 : 0;
+  const { perfectFlightBonus, bankedLost } = getFlightRisk(
+    riskActive,
+    perfectWord,
+    state.banked
+  );
   const nextCargo = crateChange.nextCargo + perfectFlightBonus;
   const nextBanked = state.banked - bankedLost;
 
@@ -274,6 +291,11 @@ api.post('/guess', async (c) => {
     cargo: nextCargo,
     banked: nextBanked,
   };
+  if (wordComplete && perfectWord) {
+    await collectItems(player.userId, [entry.countryCode]);
+    if (riskActive) await recordPerfectFlight();
+  }
+  const collection = await getCollectionSummary(player.userId);
   const home = getCountryMeta(entry.countryCode);
 
   return c.json<GuessResponse>({
@@ -290,12 +312,13 @@ api.post('/guess', async (c) => {
     targetBonus: crateChange.targetBonus,
     perfectFlightBonus,
     bankedLost,
-    progress: buildDayProgress(puzzle.words, nextState, dayKey),
+    progress: buildDayProgress(puzzle.words, nextState),
     country,
     atlas,
     target: updatedTarget,
+    collection,
     wordComplete,
-    awaitingDecision: wordComplete && state.wordIndex < 2,
+    awaitingDecision: wordComplete && state.wordIndex < WORDS_PER_DAY - 1,
     completed: false,
   });
 });
@@ -336,6 +359,7 @@ api.post('/decide', async (c) => {
   const nextBanked = deliver ? state.banked + state.cargo : state.banked;
   const nextCargo = deliver ? 0 : state.cargo;
   const nextDouble = !deliver;
+  await recordDecision(body.action);
   const nextWordIndex = state.wordIndex + 1;
   const nextSettledWords = state.settledWords + 1;
 
@@ -362,7 +386,7 @@ api.post('/decide', async (c) => {
   return c.json<DecisionResponse>({
     type: 'decision',
     action: body.action,
-    progress: buildDayProgress(puzzle.words, nextState, dayKey),
+    progress: buildDayProgress(puzzle.words, nextState),
     target,
   });
 });
@@ -389,13 +413,22 @@ api.post('/finish', async (c) => {
       {
         type: 'error',
         status: 'error',
-        message: 'Finish all three deliveries first.',
+        message: 'Finish both deliveries first.',
       },
       400
     );
   }
 
   const correctSteps = countCorrect(puzzle.words, state.answers);
+  const perfectCountries = puzzle.words
+    .filter((word) =>
+      STEP_ORDER.every(
+        (step) => state.answers.get(getAnswerField(word.id, step)) === true
+      )
+    )
+    .map((word) => word.countryCode);
+  await collectItems(player.userId, perfectCountries);
+  const collection = await getCollectionSummary(player.userId);
   let totalCargo: number;
   let rank: number | null;
   let streak: StreakInfo;
@@ -426,11 +459,11 @@ api.post('/finish', async (c) => {
     completed: true,
     cargo: totalCargo,
     banked: 0,
-    wordIndex: 3,
-    settledWords: 3,
+    wordIndex: WORDS_PER_DAY,
+    settledWords: WORDS_PER_DAY,
     doubleNext: false,
   };
-  const progress = buildDayProgress(puzzle.words, completedState, dayKey);
+  const progress = buildDayProgress(puzzle.words, completedState);
   const atlas = await getAtlasSummary();
   const target = await getDailyTarget(dayKey);
   const [leaderboard, review, stats] = await Promise.all([
@@ -448,6 +481,7 @@ api.post('/finish', async (c) => {
     streak,
     atlas,
     target,
+    collection,
     shareText: formatShareText(
       puzzle.puzzleNumber,
       puzzle.words,
@@ -463,7 +497,14 @@ api.post('/finish', async (c) => {
 
 api.get('/atlas', async (c) => {
   const dayKey = getDayKeyFromContext();
-  const [atlasState, stats] = await Promise.all([getAtlasState(), getStats()]);
+  const player = getPlayer();
+  const [atlasState, stats, collection] = await Promise.all([
+    getAtlasState(),
+    getStats(),
+    player
+      ? getCollectionSummary(player.userId)
+      : Promise.resolve({ collected: [], total: COUNTRY_LIST.length }),
+  ]);
   const target = await getDailyTarget(dayKey, atlasState.discovered);
 
   return c.json<AtlasResponse>({
@@ -471,6 +512,7 @@ api.get('/atlas', async (c) => {
     countries: getCountriesProgress(atlasState.discovered),
     atlas: atlasState.summary,
     target,
+    collection,
     stats,
   });
 });

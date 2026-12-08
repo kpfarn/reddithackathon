@@ -234,17 +234,7 @@ const GameApp = () => {
     ? `r/${context.subredditName}`
     : 'this community';
   const displayCargo = result ? result.cargo : data.progress.dailyTotal;
-  const deliveredItems = result
-    ? result.review.filter((word) =>
-        STEP_ORDER.every((step) => word.progress[step] === 'correct')
-      ).length
-    : data.words.filter((word) => {
-        const wordProgress = data.progress.words[word.id];
-        return (
-          wordProgress !== undefined &&
-          STEP_ORDER.every((step) => wordProgress[step] === 'correct')
-        );
-      }).length;
+  const collection = result ? result.collection : data.collection;
   const currentWord = data.words[data.progress.wordIndex];
   const hudProgress =
     feedback?.progress ??
@@ -284,7 +274,7 @@ const GameApp = () => {
                 Mother Tongue
               </h1>
               <p className="mt-1 text-xs text-rd-muted dark:text-rd-dark-muted">
-                Word courier · three deliveries a day
+                Word courier · two deliveries a day
               </p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1 text-xs font-semibold">
@@ -318,10 +308,10 @@ const GameApp = () => {
             </div>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rd-muted dark:text-rd-dark-muted">
-                Items
+                Collection
               </p>
               <p className="mt-0.5 font-mono text-base font-bold tabular-nums">
-                {deliveredItems}/{data.words.length}
+                {collection.collected.length}/{collection.total}
               </p>
             </div>
             <div>
@@ -415,7 +405,7 @@ const GameApp = () => {
               Route complete
             </p>
             <h2 className="mt-1 font-serif text-xl font-bold">
-              All three deliveries are in.
+              Both deliveries are in.
             </h2>
             <button
               type="button"
@@ -450,6 +440,7 @@ const GameApp = () => {
               countries={data.countries}
               atlas={data.atlas}
               target={data.target}
+              collection={data.collection}
               stats={data.stats}
               onClose={() => setAtlasOpen(false)}
             />

@@ -40,21 +40,23 @@ const PlaneToken = ({ crates }: { crates: number }) => {
   const visibleCrates = Math.min(crates, 3);
   return (
     <svg viewBox="0 0 120 64" className="block w-full" aria-hidden="true">
-      {[46, 62, 78].slice(0, visibleCrates).map((x) => (
-        <Crate key={x} x={x} />
-      ))}
-      {crates > 3 ? (
-        <text
-          x={104}
-          y={34}
-          fontSize={11}
-          fontWeight={700}
-          fontFamily="inherit"
-          fill="#123c4a"
-        >
-          +{crates - 3}
-        </text>
-      ) : null}
+      <g key={crates} className="hud-crates">
+        {[46, 62, 78].slice(0, visibleCrates).map((x) => (
+          <Crate key={x} x={x} />
+        ))}
+        {crates > 3 ? (
+          <text
+            x={104}
+            y={34}
+            fontSize={11}
+            fontWeight={700}
+            fontFamily="inherit"
+            fill="#123c4a"
+          >
+            +{crates - 3}
+          </text>
+        ) : null}
+      </g>
       <path
         d="M52 46 L38 60 L76 48 Z"
         fill="#ff5a36"
@@ -106,7 +108,11 @@ export const FlightHud = ({
   );
 
   return (
-    <div className="mt-3 border-y border-rd-text/20 py-2.5 dark:border-rd-dark-text/20">
+    <div
+      className="mt-3 border-y border-rd-text/20 py-2.5 dark:border-rd-dark-text/20"
+      role="group"
+      aria-label={`Delivery ${wordIndex + 1} of ${totalWords}. ${crates} crates carried, ${banked} banked.`}
+    >
       <div className="flex items-center gap-3">
         <div className="w-24 shrink-0">
           <PlaneToken crates={crates} />
@@ -116,7 +122,9 @@ export const FlightHud = ({
             <span>
               Delivery {wordIndex + 1}/{totalWords}
             </span>
-            <span className="font-mono tracking-normal">{banked} banked</span>
+            <span className="font-mono tracking-normal">
+              {crates} carried · {banked} banked
+            </span>
           </div>
           <div className="relative mt-2">
             <div className="absolute left-1 right-1 top-[5px] border-t border-dashed border-rd-border dark:border-rd-dark-border" />
@@ -124,6 +132,8 @@ export const FlightHud = ({
               {LAYOVERS.map((layover, index) => (
                 <span
                   key={layover.key}
+                  role="img"
+                  aria-label={`${layover.label}: ${progress[layover.key]}`}
                   className={[
                     'h-3 w-3 rounded-full border-2',
                     dotTone(progress[layover.key], index === currentIndex),

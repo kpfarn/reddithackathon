@@ -6,21 +6,27 @@ import type {
   StreakInfo,
 } from '../../shared/api';
 import {
+  COUNTRY_LIST,
   TOTAL_THREADS,
   getCountryMeta,
   type WordEntry,
 } from '../../shared/content';
 import {
+  CRATE_START,
+  WORDS_PER_DAY,
   getAnswerField,
   getPreviousDayKey,
-  CRATE_START,
 } from '../../shared/game';
 
-const KEY_PREFIX = 'mt4';
+const KEY_PREFIX = 'mt5';
 const MAP_THREADS_KEY = `${KEY_PREFIX}:map:threads`;
 const MAP_RECENT_KEY = `${KEY_PREFIX}:map:recent`;
 const STATS_PLAYERS_KEY = `${KEY_PREFIX}:stats:players`;
 const STATS_SOLVES_KEY = `${KEY_PREFIX}:stats:solves`;
+const STATS_STARTS_KEY = `${KEY_PREFIX}:stats:starts`;
+const STATS_DELIVER_KEY = `${KEY_PREFIX}:stats:deliver`;
+const STATS_FLY_KEY = `${KEY_PREFIX}:stats:fly`;
+const STATS_PERFECT_KEY = `${KEY_PREFIX}:stats:perfect`;
 
 const dayUserKey = (dayKey: string, userId: string): string =>
   `${KEY_PREFIX}:day:${dayKey}:user:${userId}`;
@@ -33,6 +39,9 @@ const namesKey = (dayKey: string): string =>
 
 const streakKey = (userId: string): string =>
   `${KEY_PREFIX}:user:${userId}:streak`;
+
+const collectionKey = (userId: string): string =>
+  `${KEY_PREFIX}:user:${userId}:items`;
 
 const isAnswerField = (field: string): boolean =>
   field.endsWith(':origin') ||
@@ -263,6 +272,31 @@ export const getLeaderboard = async (
   }));
 };
 
+export const getCollectedItems = async (userId: string): Promise<string[]> => {
+  const hash = await redis.hGetAll(collectionKey(userId));
+  return Object.keys(hash);
+};
+
+export const collectItems = async (
+  userId: string,
+  countryCodes: readonly string[]
+): Promise<void> => {
+  if (countryCodes.length === 0) return;
+  const values = Object.fromEntries(
+    countryCodes.map((code) => [code, '1'] as const)
+  );
+  const key = collectionKey(userId);
+  await redis.hSet(key, values);
+  await redis.expire(key, 3650 * 86_400);
+};
+
+export const getCollectionSummary = async (
+  userId: string
+): Promise<{ collected: string[]; total: number }> => ({
+  collected: await getCollectedItems(userId),
+  total: COUNTRY_LIST.length,
+});
+
 export const getStreak = async (userId: string): Promise<StreakInfo> => {
   const hash = await redis.hGetAll(streakKey(userId));
   return {
@@ -293,15 +327,50 @@ const updateStreak = async (
   return { count: nextCount, best: nextBest };
 };
 
+export const recordStart = async (userId: string): Promise<void> => {
+  const key = STATS_STARTS_KEY;
+  await redis.hSet(key, { [userId]: '1' });
+  await redis.expire(key, 3650 * 86_400);
+};
+
+export const recordDecision = async (
+  action: 'deliver' | 'fly'
+): Promise<void> => {
+  await redis.incrBy(
+    action === 'deliver' ? STATS_DELIVER_KEY : STATS_FLY_KEY,
+    1
+  );
+};
+
+export const recordPerfectFlight = async (): Promise<void> => {
+  await redis.incrBy(STATS_PERFECT_KEY, 1);
+};
+
 export const getStats = async (): Promise<{
   players: number;
   solves: number;
+  starts: number;
+  deliveries: number;
+  flies: number;
+  perfectFlights: number;
 }> => {
-  const [players, solves] = await Promise.all([
-    redis.hLen(STATS_PLAYERS_KEY),
-    redis.get(STATS_SOLVES_KEY),
-  ]);
-  return { players, solves: Number(solves ?? 0) };
+  const [players, solves, starts, deliveries, flies, perfectFlights] =
+    await Promise.all([
+      redis.hLen(STATS_PLAYERS_KEY),
+      redis.get(STATS_SOLVES_KEY),
+      redis.hLen(STATS_STARTS_KEY),
+      redis.get(STATS_DELIVER_KEY),
+      redis.get(STATS_FLY_KEY),
+      redis.get(STATS_PERFECT_KEY),
+    ]);
+  return {
+    players,
+    solves: Number(solves ?? 0),
+    starts,
+    deliveries: Number(deliveries ?? 0),
+    flies: Number(flies ?? 0),
+    perfectFlights: Number(perfectFlights ?? 0),
+  };
 };
 
 export const recordFinish = async (
@@ -317,8 +386,8 @@ export const recordFinish = async (
     finished: String(Date.now()),
     cargo: String(totalCargo),
     banked: '0',
-    wordIndex: '3',
-    settledWords: '3',
+    wordIndex: String(WORDS_PER_DAY),
+    settledWords: String(WORDS_PER_DAY),
     doubleNext: '0',
   });
   const boardKey = leaderboardKey(dayKey);
