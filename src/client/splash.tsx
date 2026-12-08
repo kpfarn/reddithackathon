@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import './index.css';
 
+import type { MouseEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, requestExpandedMode } from '@devvit/web/client';
@@ -8,6 +9,35 @@ import type { ErrorResponse, TeaserResponse } from '../shared/api';
 import { getAtlasPercent } from '../shared/ui';
 import { CargoJourney } from './components/CargoJourney';
 import { ProgressBar } from './components/ProgressBar';
+
+const CloudButton = ({
+  onClick,
+}: {
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="group relative mx-auto mt-3 block w-full max-w-[340px]"
+  >
+    <svg viewBox="0 0 320 88" className="block w-full" aria-hidden="true">
+      <path
+        d="M40 72 C20 72 8 60 16 48 C2 34 16 16 36 20 C42 4 66 0 80 12 C94 -2 120 2 130 18 C146 4 172 10 178 28 C196 16 222 24 224 42 C244 38 262 52 256 66 C274 70 282 84 264 88 H48 C38 88 34 78 40 72 Z"
+        strokeWidth={2.5}
+        strokeLinejoin="round"
+        transform="translate(18 0)"
+        className="fill-rd-text stroke-rd-orange transition-colors group-hover:fill-rd-orange dark:fill-rd-dark-text"
+      />
+    </svg>
+    <span className="absolute inset-0 flex items-center justify-center gap-2.5 px-6 text-sm font-bold text-rd-bg transition-colors group-hover:text-white dark:text-rd-dark-bg dark:group-hover:text-rd-dark-bg">
+      <span
+        className="h-0 w-0 border-y-[7px] border-l-[10px] border-y-transparent border-l-rd-orange transition-colors group-hover:border-l-white dark:group-hover:border-l-rd-dark-bg"
+        aria-hidden="true"
+      />
+      Play today’s 2 words
+    </span>
+  </button>
+);
 
 const Splash = () => {
   const [teaser, setTeaser] = useState<TeaserResponse | null>(null);
@@ -66,13 +96,9 @@ const Splash = () => {
           {teaser?.word ?? '· · ·'}
         </p>
       </div>
-      <button
-        type="button"
+      <CloudButton
         onClick={(event) => requestExpandedMode(event.nativeEvent, 'game')}
-        className="mt-3 w-full bg-rd-text px-4 py-2.5 text-sm font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
-      >
-        Play today’s 2 words
-      </button>
+      />
       <div className="mt-1 overflow-hidden border-y border-rd-text/20 dark:border-rd-dark-text/20">
         <CargoJourney word={teaser?.word ?? 'word'} />
       </div>
