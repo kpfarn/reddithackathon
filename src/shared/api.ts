@@ -25,6 +25,7 @@ export type DayProgress = {
   settledWords: number;
   awaitingDecision: boolean;
   dailyTotal: number;
+  doubleNext: boolean;
   isBoss: boolean;
   isGrandBoss: boolean;
 };
@@ -139,6 +140,8 @@ export type GuessResponse = {
   note: string;
   delta: number;
   targetBonus: number;
+  perfectFlightBonus: number;
+  bankedLost: number;
   progress: DayProgress;
   country: CountryProgress | null;
   atlas: AtlasSummary;
@@ -148,7 +151,7 @@ export type GuessResponse = {
   completed: boolean;
 };
 
-export type DecisionAction = 'bank' | 'carry';
+export type DecisionAction = 'deliver' | 'fly';
 
 export type DecisionRequest = {
   action: DecisionAction;

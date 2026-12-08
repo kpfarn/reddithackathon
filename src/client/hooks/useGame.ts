@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type {
   AtlasResponse,
+  DecisionAction,
+  DecisionResponse,
   ErrorResponse,
   FinishResponse,
   GuessResponse,
@@ -99,6 +101,48 @@ export const useGame = () => {
     []
   );
 
+  const decide = useCallback(
+    async (action: DecisionAction): Promise<DecisionResponse | null> => {
+      setBusy(true);
+      setNotice(null);
+      try {
+        const response = await fetch('/api/decide', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action }),
+        });
+        const payload: DecisionResponse | ErrorResponse = await response.json();
+        if (!response.ok || payload.type !== 'decision') {
+          setNotice(
+            payload.type === 'error'
+              ? payload.message
+              : 'Could not settle the delivery.'
+          );
+          return null;
+        }
+
+        setData((previous) =>
+          previous
+            ? {
+                ...previous,
+                progress: payload.progress,
+                target: payload.target,
+              }
+            : previous
+        );
+
+        return payload;
+      } catch (decisionError) {
+        console.error('Mother Tongue decision failed', decisionError);
+        setNotice('Could not settle the delivery. Try again.');
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    },
+    []
+  );
+
   const finish = useCallback(async (): Promise<FinishResponse | null> => {
     setBusy(true);
     setNotice(null);
@@ -137,6 +181,7 @@ export const useGame = () => {
                 settledWords: 3,
                 awaitingDecision: false,
                 dailyTotal: payload.cargo,
+                doubleNext: false,
                 correctSteps: payload.correctSteps,
               },
             }
@@ -182,6 +227,7 @@ export const useGame = () => {
     notice,
     clearNotice: () => setNotice(null),
     guess,
+    decide,
     finish,
     refreshAtlas,
     reload: load,

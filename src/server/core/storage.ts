@@ -46,6 +46,7 @@ export type StoredDayState = {
   banked: number;
   wordIndex: number;
   settledWords: number;
+  doubleNext: boolean;
   completed: boolean;
   startedAt: number | null;
   finishedAt: number | null;
@@ -69,6 +70,7 @@ export const loadDayState = async (
     banked: Number(hash.banked ?? 0),
     wordIndex: Number(hash.wordIndex ?? 0),
     settledWords: Number(hash.settledWords ?? 0),
+    doubleNext: hash.doubleNext === '1',
     completed: hash.completed === '1',
     startedAt: hash.started === undefined ? null : Number(hash.started),
     finishedAt: hash.finished === undefined ? null : Number(hash.finished),
@@ -83,16 +85,14 @@ export const saveAnswer = async (
   correct: boolean,
   correctSteps: number,
   cargo: number,
-  wordIndex: number,
-  settledWords: number,
+  banked: number,
   startedAt: number | null
 ): Promise<void> => {
   const values: Record<string, string> = {
     [getAnswerField(wordId, step)]: correct ? '1' : '0',
     score: String(correctSteps),
     cargo: String(cargo),
-    wordIndex: String(wordIndex),
-    settledWords: String(settledWords),
+    banked: String(banked),
   };
   if (startedAt === null) values.started = String(Date.now());
   const key = dayUserKey(dayKey, userId);
@@ -106,7 +106,8 @@ export const saveDecision = async (
   cargo: number,
   banked: number,
   wordIndex: number,
-  settledWords: number
+  settledWords: number,
+  doubleNext: boolean
 ): Promise<void> => {
   const key = dayUserKey(dayKey, userId);
   await redis.hSet(key, {
@@ -114,6 +115,7 @@ export const saveDecision = async (
     banked: String(banked),
     wordIndex: String(wordIndex),
     settledWords: String(settledWords),
+    doubleNext: doubleNext ? '1' : '0',
   });
   await redis.expire(key, 30 * 86_400);
 };
@@ -317,6 +319,7 @@ export const recordFinish = async (
     banked: '0',
     wordIndex: '3',
     settledWords: '3',
+    doubleNext: '0',
   });
   const boardKey = leaderboardKey(dayKey);
   const nameKey = namesKey(dayKey);

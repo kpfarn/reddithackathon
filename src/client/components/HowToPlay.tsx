@@ -84,6 +84,14 @@ export const HowToPlay = ({ onClose }: HowToPlayProps) => {
             </div>
             <div className="flex items-center justify-between gap-3 py-2">
               <span className="text-rd-text dark:text-rd-dark-text">
+                After deliveries 1 &amp; 2
+              </span>
+              <span className="font-mono font-bold text-rd-orange">
+                deliver or fly
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="text-rd-text dark:text-rd-dark-text">
                 Perfect word route
               </span>
               <span className="font-mono font-bold text-rd-green">
@@ -93,8 +101,9 @@ export const HowToPlay = ({ onClose }: HowToPlayProps) => {
           </div>
 
           <p className="mt-2 font-serif text-[11px] italic leading-relaxed text-rd-muted dark:text-rd-dark-muted">
-            Crates never go below {CRATE_FLOOR}. Perfect words bring a small
-            celebration from their country.
+            Fly on doubles the next delivery, risks 1 banked crate, and pays +1
+            for a perfect flight. Crates never go below {CRATE_FLOOR}. Perfect
+            words bring a small celebration.
           </p>
 
           <button

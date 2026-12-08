@@ -11,6 +11,9 @@ old meaning, home country.
 - **Missed layover:** −1 crate, never below 0.
 - **Delivery target:** a correct home answer in the target country loads +1
   bonus crate.
+- **After deliveries 1 and 2:** **Deliver** locks your crates in. **Fly on**
+  doubles the next delivery’s swings, pays +1 for a perfect flight, and risks
+  1 banked crate if that delivery is not perfect.
 - **Perfect word route:** get all three layovers right to deliver that country’s
   cultural item.
 - **Shared atlas:** every home guess fills a thread, right or wrong.
@@ -22,6 +25,8 @@ is your score.
 
 - One puzzle a day, the same for everyone in the subreddit.
 - One clear loop: each layover either loads or loses a crate.
+- One clear decision: deliver to lock crates, or fly on for double stakes,
+  a perfect-flight bonus, and a banked-crate risk.
 - The shared atlas and daily leaderboard give people a reason to come back.
 - 63 words, 34 countries, and 47 language threads, with no content pipeline
   required.
@@ -55,6 +60,8 @@ daily leaderboard, route review, and atlas progress.
 - `src/client/components/CargoJourney.tsx` — the animated paper-plane map carrying
   crates through three layovers to English.
 - `src/client/components/HowToPlay.tsx` — first-run visual rules sheet.
+- `src/client/components/FlightHud.tsx` — live plane, crate, and layover progress.
+- `src/client/components/DeliveryDecision.tsx` — deliver-or-fly choice.
 - `src/client/components/WordCard.tsx` — the delivery card with three layovers.
 - `src/client/components/CommunityTarget.tsx` — the shared delivery target.
 - `src/client/components/Atlas.tsx` — the persistent atlas and progress.
@@ -64,9 +71,13 @@ daily leaderboard, route review, and atlas progress.
 ### Crate math
 
 - Start with 0 crates.
-- Correct layover: +1 crate.
-- Missed layover: −1 crate, floor 0.
+- Correct layover: +1 crate (+2 when flying on).
+- Missed layover: −1 crate (−2 when flying on), floor 0.
 - Target-country home answer: +1 bonus crate.
+- After deliveries 1 and 2: deliver locks the working crates in; fly on keeps
+  them, doubles the next delivery, pays +1 for a perfect flight, and risks 1
+  banked crate if the flown delivery is not perfect.
+- Final score: banked crates + carried crates.
 - Perfect word route: the country’s cultural item is delivered.
 
 ### Cultural items

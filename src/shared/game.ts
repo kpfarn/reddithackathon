@@ -41,9 +41,10 @@ export type CrateChange = {
 export const applyCrateChange = (
   crates: number,
   correct: boolean,
-  targetBonus: boolean
+  targetBonus: boolean,
+  multiplier = 1
 ): CrateChange => {
-  const swing = correct ? 1 : -1;
+  const swing = (correct ? 1 : -1) * multiplier;
   const bonus = correct && targetBonus ? TARGET_BONUS_CRATES : 0;
   const nextCargo = Math.max(CRATE_FLOOR, crates + swing + bonus);
   return {

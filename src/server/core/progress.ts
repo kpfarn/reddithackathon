@@ -44,6 +44,14 @@ export const isWordComplete = (
   return STEP_ORDER.every((step) => answers.has(getAnswerField(word.id, step)));
 };
 
+export const isAwaitingDecision = (
+  words: readonly WordEntry[],
+  state: StoredDayState
+): boolean =>
+  state.settledWords === state.wordIndex &&
+  state.wordIndex < 2 &&
+  isWordComplete(words, state.answers, state.wordIndex);
+
 export const buildDayProgress = (
   words: readonly WordEntry[],
   state: StoredDayState,
@@ -51,6 +59,7 @@ export const buildDayProgress = (
 ): DayProgress => {
   const isBoss = state.wordIndex === 2;
   const isGrandBoss = isBoss && getIsGrandBoss(dayKey);
+  const awaitingDecision = isAwaitingDecision(words, state);
 
   return {
     words: Object.fromEntries(
@@ -62,8 +71,9 @@ export const buildDayProgress = (
     banked: state.banked,
     wordIndex: state.wordIndex,
     settledWords: state.settledWords,
-    awaitingDecision: false,
-    dailyTotal: state.cargo,
+    awaitingDecision,
+    dailyTotal: state.banked + state.cargo,
+    doubleNext: state.doubleNext,
     isBoss,
     isGrandBoss,
   };

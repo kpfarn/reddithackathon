@@ -2,6 +2,8 @@ import { Hono } from 'hono';
 import { context } from '@devvit/web/server';
 import type {
   AtlasResponse,
+  DecisionRequest,
+  DecisionResponse,
   ErrorResponse,
   FinishResponse,
   GuessRequest,
@@ -29,6 +31,7 @@ import {
 import {
   buildDayProgress,
   buildReview,
+  isAwaitingDecision,
   isWordComplete,
 } from '../core/progress';
 import {
@@ -42,6 +45,7 @@ import {
   loadDayState,
   recordFinish,
   saveAnswer,
+  saveDecision,
   type StoredDayState,
 } from '../core/storage';
 import { getDailyTarget } from '../core/target';
@@ -216,9 +220,9 @@ api.post('/guess', async (c) => {
   const crateChange = applyCrateChange(
     state.cargo,
     correct,
-    correct && body.step === 'country' && entry.countryCode === target.code
+    correct && body.step === 'country' && entry.countryCode === target.code,
+    state.doubleNext ? 2 : 1
   );
-  const nextCargo = crateChange.nextCargo;
   const nextCorrectSteps = state.correctSteps + (correct ? 1 : 0);
   const nextAnswers = new Map(state.answers);
   nextAnswers.set(getAnswerField(entry.id, body.step), correct);
@@ -227,11 +231,14 @@ api.post('/guess', async (c) => {
     nextAnswers,
     state.wordIndex
   );
-  const advance = wordComplete && state.wordIndex < 2;
-  const nextWordIndex = advance ? state.wordIndex + 1 : state.wordIndex;
-  const nextSettledWords = advance
-    ? state.settledWords + 1
-    : state.settledWords;
+  const perfectWord = STEP_ORDER.every(
+    (step) => nextAnswers.get(getAnswerField(entry.id, step)) === true
+  );
+  const riskActive = wordComplete && state.doubleNext;
+  const perfectFlightBonus = riskActive && perfectWord ? 1 : 0;
+  const bankedLost = riskActive && !perfectWord && state.banked > 0 ? 1 : 0;
+  const nextCargo = crateChange.nextCargo + perfectFlightBonus;
+  const nextBanked = state.banked - bankedLost;
 
   await saveAnswer(
     dayKey,
@@ -241,8 +248,7 @@ api.post('/guess', async (c) => {
     correct,
     nextCorrectSteps,
     nextCargo,
-    nextWordIndex,
-    nextSettledWords,
+    nextBanked,
     state.startedAt
   );
 
@@ -266,8 +272,7 @@ api.post('/guess', async (c) => {
     answers: nextAnswers,
     correctSteps: nextCorrectSteps,
     cargo: nextCargo,
-    wordIndex: nextWordIndex,
-    settledWords: nextSettledWords,
+    banked: nextBanked,
   };
   const home = getCountryMeta(entry.countryCode);
 
@@ -281,15 +286,84 @@ api.post('/guess', async (c) => {
         ? `${home.flag} ${home.name}`
         : getStepAnswerLabel(entry, body.step),
     note: entry.note,
-    delta: crateChange.delta,
+    delta: nextCargo - state.cargo,
     targetBonus: crateChange.targetBonus,
+    perfectFlightBonus,
+    bankedLost,
     progress: buildDayProgress(puzzle.words, nextState, dayKey),
     country,
     atlas,
     target: updatedTarget,
     wordComplete,
-    awaitingDecision: false,
+    awaitingDecision: wordComplete && state.wordIndex < 2,
     completed: false,
+  });
+});
+
+api.post('/decide', async (c) => {
+  const player = getPlayer();
+  if (!player) {
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Log in to play Mother Tongue.',
+      },
+      401
+    );
+  }
+
+  const body = await c.req.json<DecisionRequest>();
+  if (body.action !== 'deliver' && body.action !== 'fly') {
+    return c.json<ErrorResponse>(
+      { type: 'error', status: 'error', message: 'Choose deliver or fly.' },
+      400
+    );
+  }
+
+  const dayKey = getDayKeyFromContext();
+  const puzzle = buildDailyPuzzle(dayKey);
+  const state = await loadDayState(dayKey, player.userId);
+
+  if (!isAwaitingDecision(puzzle.words, state)) {
+    return c.json<ErrorResponse>(
+      { type: 'error', status: 'error', message: 'No delivery to settle.' },
+      400
+    );
+  }
+
+  const deliver = body.action === 'deliver';
+  const nextBanked = deliver ? state.banked + state.cargo : state.banked;
+  const nextCargo = deliver ? 0 : state.cargo;
+  const nextDouble = !deliver;
+  const nextWordIndex = state.wordIndex + 1;
+  const nextSettledWords = state.settledWords + 1;
+
+  await saveDecision(
+    dayKey,
+    player.userId,
+    nextCargo,
+    nextBanked,
+    nextWordIndex,
+    nextSettledWords,
+    nextDouble
+  );
+
+  const nextState: StoredDayState = {
+    ...state,
+    cargo: nextCargo,
+    banked: nextBanked,
+    wordIndex: nextWordIndex,
+    settledWords: nextSettledWords,
+    doubleNext: nextDouble,
+  };
+  const target = await getDailyTarget(dayKey);
+
+  return c.json<DecisionResponse>({
+    type: 'decision',
+    action: body.action,
+    progress: buildDayProgress(puzzle.words, nextState, dayKey),
+    target,
   });
 });
 
@@ -333,7 +407,7 @@ api.post('/finish', async (c) => {
       getStreak(player.userId),
     ]);
   } else {
-    totalCargo = state.cargo;
+    totalCargo = state.banked + state.cargo;
     const finished = await recordFinish(
       dayKey,
       player.userId,
@@ -354,6 +428,7 @@ api.post('/finish', async (c) => {
     banked: 0,
     wordIndex: 3,
     settledWords: 3,
+    doubleNext: false,
   };
   const progress = buildDayProgress(puzzle.words, completedState, dayKey);
   const atlas = await getAtlasSummary();

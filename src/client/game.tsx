@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client';
 import { context, showShareSheet, showToast } from '@devvit/web/client';
 import type {
   DailyWord,
+  DecisionAction,
   FinishResponse,
   GuessResponse,
   GuessStep,
@@ -22,6 +23,8 @@ import type {
 import { STEP_ORDER, formatCargo } from '../shared/game';
 import { Atlas } from './components/Atlas';
 import { CommunityTarget } from './components/CommunityTarget';
+import { DeliveryDecision } from './components/DeliveryDecision';
+import { FlightHud } from './components/FlightHud';
 import { HowToPlay } from './components/HowToPlay';
 import { Results } from './components/Results';
 import { WordCard } from './components/WordCard';
@@ -108,6 +111,7 @@ const GameApp = () => {
     notice,
     clearNotice,
     guess,
+    decide,
     finish,
     refreshAtlas,
     reload,
@@ -169,6 +173,11 @@ const GameApp = () => {
     }
   };
 
+  const handleDecide = async (action: DecisionAction) => {
+    const response = await decide(action);
+    if (response) setFeedback(null);
+  };
+
   const handleFinish = async () => {
     requestedFinish.current = true;
     const finished = await finish();
@@ -224,7 +233,7 @@ const GameApp = () => {
   const community = context.subredditName
     ? `r/${context.subredditName}`
     : 'this community';
-  const displayCargo = result ? result.cargo : data.progress.cargo;
+  const displayCargo = result ? result.cargo : data.progress.dailyTotal;
   const deliveredItems = result
     ? result.review.filter((word) =>
         STEP_ORDER.every((step) => word.progress[step] === 'correct')
@@ -236,12 +245,22 @@ const GameApp = () => {
           STEP_ORDER.every((step) => wordProgress[step] === 'correct')
         );
       }).length;
+  const currentWord = data.words[data.progress.wordIndex];
+  const hudProgress =
+    feedback?.progress ??
+    (currentWord
+      ? (data.progress.words[currentWord.id] ?? emptyWordProgress)
+      : emptyWordProgress);
+  const hudCrates = feedback?.response.progress.cargo ?? data.progress.cargo;
+  const hudBanked = feedback?.response.progress.banked ?? data.progress.banked;
+  const doubleNext =
+    feedback?.response.progress.doubleNext ?? data.progress.doubleNext;
 
   const nextLabel = feedback
     ? feedback.response.wordComplete
       ? feedback.wordIndex + 1 >= data.words.length
         ? 'See results'
-        : 'Next delivery'
+        : 'Next: deliver or fly'
       : feedback.step === 'origin'
         ? 'Next: literal meaning'
         : feedback.step === 'meaning'
@@ -320,6 +339,17 @@ const GameApp = () => {
 
         {result ? null : <CommunityTarget target={data.target} />}
 
+        {result || data.progress.completed ? null : (
+          <FlightHud
+            wordIndex={data.progress.wordIndex}
+            totalWords={data.words.length}
+            progress={hudProgress}
+            crates={hudCrates}
+            banked={hudBanked}
+            doubleNext={data.progress.awaitingDecision ? false : doubleNext}
+          />
+        )}
+
         {notice ? (
           <button
             type="button"
@@ -350,8 +380,18 @@ const GameApp = () => {
             busy={busy}
             nextLabel={nextLabel}
             cargo={feedback.response.progress.cargo}
+            doubleNext={feedback.response.progress.doubleNext}
             onGuess={(value) => void handleGuess(value)}
             onNext={() => void handleNext()}
+          />
+        ) : data.progress.awaitingDecision ? (
+          <DeliveryDecision
+            cargo={data.progress.cargo}
+            banked={data.progress.banked}
+            nextWordNumber={data.progress.wordIndex + 2}
+            busy={busy}
+            onDeliver={() => void handleDecide('deliver')}
+            onFly={() => void handleDecide('fly')}
           />
         ) : active ? (
           <WordCard
@@ -365,6 +405,7 @@ const GameApp = () => {
             busy={busy}
             nextLabel="Continue"
             cargo={data.progress.cargo}
+            doubleNext={data.progress.doubleNext}
             onGuess={(value) => void handleGuess(value)}
             onNext={() => void handleNext()}
           />

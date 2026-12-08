@@ -361,9 +361,9 @@ export const CargoJourney = ({
             stroke={MAP.ink}
             strokeWidth={2}
           />
-          <rect x={74} y={186} width={6} height={4} fill={MAP.blue} />
-          <rect x={86} y={186} width={6} height={4} fill={MAP.blue} />
-          <rect x={98} y={186} width={6} height={4} fill={MAP.blue} />
+          <rect x={70} y={186} width={6} height={4} fill={MAP.blue} />
+          <rect x={82} y={186} width={6} height={4} fill={MAP.blue} />
+          <rect x={94} y={186} width={6} height={4} fill={MAP.blue} />
         </g>
       </g>
 

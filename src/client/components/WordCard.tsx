@@ -24,6 +24,7 @@ type WordCardProps = {
   busy: boolean;
   nextLabel: string;
   cargo: number;
+  doubleNext: boolean;
   onGuess: (value: string) => void;
   onNext: () => void;
 };
@@ -73,6 +74,7 @@ export const WordCard = ({
   busy,
   nextLabel,
   cargo,
+  doubleNext,
   onGuess,
   onNext,
 }: WordCardProps) => {
@@ -115,6 +117,7 @@ export const WordCard = ({
 
   const delta = feedback?.delta ?? 0;
   const targetBonus = feedback?.targetBonus ?? 0;
+  const swing = doubleNext ? 2 : 1;
   const culturalItem =
     feedback?.step === 'country' ? getCulturalItem(feedback.answer) : null;
   const culturalDelivered =
@@ -132,12 +135,19 @@ export const WordCard = ({
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rd-muted dark:text-rd-dark-muted">
           Delivery {wordIndex + 1} of {totalWords}
         </span>
-        <span className="font-mono text-sm font-bold tabular-nums text-rd-text dark:text-rd-dark-text">
-          {formatCargo(cargo)}{' '}
-          <span className="font-sans text-[10px] font-semibold uppercase tracking-wide text-rd-muted">
-            crates
+        <div className="flex items-center gap-2">
+          {doubleNext ? (
+            <span className="text-[9px] font-bold uppercase tracking-wide text-rd-orange">
+              Double
+            </span>
+          ) : null}
+          <span className="font-mono text-sm font-bold tabular-nums text-rd-text dark:text-rd-dark-text">
+            {formatCargo(cargo)}{' '}
+            <span className="font-sans text-[10px] font-semibold uppercase tracking-wide text-rd-muted">
+              carried
+            </span>
           </span>
-        </span>
+        </div>
       </div>
 
       <h2 className="mt-3 font-serif text-4xl font-bold leading-none tracking-tight text-rd-text dark:text-rd-dark-text">
@@ -210,6 +220,16 @@ export const WordCard = ({
                 +{targetBonus} bonus crate{targetBonus === 1 ? '' : 's'}
               </span>
             ) : null}
+            {feedback.perfectFlightBonus > 0 ? (
+              <span className="text-rd-green">
+                +{feedback.perfectFlightBonus} perfect flight
+              </span>
+            ) : null}
+            {feedback.bankedLost > 0 ? (
+              <span className="text-rd-red">
+                −{feedback.bankedLost} banked crate
+              </span>
+            ) : null}
             {feedback.country ? (
               <span className="font-sans text-rd-muted dark:text-rd-dark-muted">
                 Atlas thread {feedback.correct ? 'found' : 'explored'} ·{' '}
@@ -264,10 +284,12 @@ export const WordCard = ({
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px]">
             <span className="font-mono font-bold text-rd-green">
-              ✓ +1 crate
+              ✓ +{swing} crate{swing === 1 ? '' : 's'}
             </span>
             <span className="text-rd-faint">/</span>
-            <span className="font-mono font-bold text-rd-red">✗ −1 crate</span>
+            <span className="font-mono font-bold text-rd-red">
+              ✗ −{swing} crate{swing === 1 ? '' : 's'}
+            </span>
             <span className="text-rd-muted dark:text-rd-dark-muted">
               floor {CRATE_FLOOR}
             </span>
