@@ -1,5 +1,6 @@
 import { context, reddit } from '@devvit/web/server';
 import { getDayKey, getPuzzleNumber } from '../../shared/game';
+import { ensureScoreThread } from './scoreThread';
 
 export const createPost = async (dayKey = getDayKey()) => {
   const puzzleNumber = getPuzzleNumber(dayKey);
@@ -14,16 +15,9 @@ export const createPost = async (dayKey = getDayKey()) => {
   });
 
   try {
-    await reddit.submitComment({
-      id: post.id,
-      text: `Mother Tongue #${puzzleNumber} is live. Two words, six layovers, one shared atlas. The delivery target stays sealed until the home layover. Deliver your route and post your result below.`,
-      runAs: 'APP',
-    });
-  } catch (commentError) {
-    console.error(
-      'Mother Tongue daily discussion comment failed',
-      commentError
-    );
+    await ensureScoreThread(post.id);
+  } catch (scoreThreadError) {
+    console.error('Mother Tongue score thread creation failed', scoreThreadError);
   }
 
   return post;

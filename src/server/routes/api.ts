@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { context, reddit } from '@devvit/web/server';
+import type { T1 } from '@devvit/shared-types/tid.js';
 import type {
   AtlasResponse,
   CommentResponse,
@@ -59,6 +60,7 @@ import {
   saveDecision,
   type StoredDayState,
 } from '../core/storage';
+import { ensureScoreThread } from '../core/scoreThread';
 import { getDailyTarget } from '../core/target';
 
 export const api = new Hono();
@@ -557,15 +559,38 @@ api.post('/comment', async (c) => {
     context.subredditName
   );
 
+  let scoreThreadId: T1;
   try {
-    await reddit.submitComment({ id: postId, text, runAs: 'USER' });
-  } catch (commentError) {
-    console.error('Mother Tongue user comment failed', commentError);
+    scoreThreadId = await ensureScoreThread(postId);
+  } catch (scoreThreadError) {
+    console.error('Mother Tongue score thread failed', scoreThreadError);
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message: 'Could not open the daily score thread. Try again.',
+      },
+      400
+    );
+  }
+
+  try {
     await reddit.submitComment({
-      id: postId,
-      text: `u/${player.username}\n\n${text}`,
-      runAs: 'APP',
+      id: scoreThreadId,
+      text,
+      runAs: 'USER',
     });
+  } catch (commentError) {
+    console.error('Mother Tongue user score comment failed', commentError);
+    return c.json<ErrorResponse>(
+      {
+        type: 'error',
+        status: 'error',
+        message:
+          'Could not post your score as your Reddit account. Check your login and try again.',
+      },
+      400
+    );
   }
 
   await markCommented(dayKey, player.userId);

@@ -55,6 +55,7 @@ export const Results = ({
   const deliveredItems = result.review.filter((word) =>
     STEP_ORDER.every((step) => word.progress[step] === 'correct')
   ).length;
+  const [confirmingComment, setConfirmingComment] = useState(false);
 
   return (
     <div className="border-t border-rd-text/25 pt-4 dark:border-rd-dark-text/25">
@@ -94,8 +95,8 @@ export const Results = ({
         </button>
         <button
           type="button"
-          onClick={onComment}
-          disabled={commented || commenting}
+          onClick={() => setConfirmingComment(true)}
+          disabled={commented || commenting || confirmingComment}
           className={[
             'border px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
             commented
@@ -110,6 +111,36 @@ export const Results = ({
               : 'Add to daily thread'}
         </button>
       </div>
+      {confirmingComment ? (
+        <div className="mt-2 border-y border-rd-text/20 py-2 dark:border-rd-dark-text/20">
+          <p className="text-xs text-rd-text dark:text-rd-dark-text">
+            Post this score as{' '}
+            <span className="font-semibold">u/{username}</span> in the daily
+            thread?
+          </p>
+          <div className="mt-2 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmingComment(false);
+                onComment();
+              }}
+              disabled={commenting}
+              className="bg-rd-text px-3 py-1.5 text-xs font-semibold text-rd-bg transition-colors hover:bg-rd-orange hover:text-white disabled:opacity-50 dark:bg-rd-dark-text dark:text-rd-dark-bg dark:hover:bg-rd-orange dark:hover:text-rd-dark-bg"
+            >
+              Post score
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingComment(false)}
+              disabled={commenting}
+              className="text-xs font-semibold text-rd-muted underline decoration-dotted underline-offset-4 hover:text-rd-orange disabled:opacity-50 dark:text-rd-dark-muted"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
       <button
         type="button"
         onClick={onOpenAtlas}

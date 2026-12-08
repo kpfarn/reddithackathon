@@ -34,7 +34,8 @@ is your score.
   a perfect-flight bonus, and a banked-crate risk.
 - The shared atlas, daily leaderboard, persistent collection, optional collection
   flair, and daily-thread comments give people reasons to come back.
-- The daily post opens with a discussion prompt, so results have a natural home.
+- The daily post opens with one stickied app score thread. Player results are
+  replies under it, posted as the player after they confirm.
 - 365 words, 34 countries, and 56 language threads, with no content pipeline
   required.
 - A persistent cultural-item collection gives players a reason to return after
@@ -73,9 +74,11 @@ into the daily thread so the next player has something to react to.
   word’s route is perfected.
 - `src/server/core/storage.ts` — Redis-backed day state, crates, streaks,
   leaderboard, persistent atlas, cultural-item collection, daily-thread comment
-  flags, and lightweight starts / deliver / fly-on / perfect-flight counters.
-- `src/server/core/post.ts` — the daily post text, fallback, and seeded
-  discussion comment.
+  flags, score-thread parent mapping, and lightweight starts / deliver / fly-on /
+  perfect-flight counters.
+- `src/server/core/post.ts` — the daily post text and fallback.
+- `src/server/core/scoreThread.ts` — one stickied app score thread per post;
+  player scores are replies under it.
 - `src/server/core/target.ts` — the daily delivery target country.
 - `src/server/routes/api.ts` — init / guess / decide / finish / comment / flair /
   atlas / teaser.
@@ -94,7 +97,7 @@ into the daily thread so the next player has something to react to.
   collection map; country overlay paths are generated in
   `src/client/components/worldPaths.ts`.
 - `src/client/components/Results.tsx` — crate total, route review, delivered
-  stamps, target, leaderboard, share, and daily-thread comment.
+  stamps, target, leaderboard, share, and confirmed user-only daily-thread score.
 
 ### Crate math
 

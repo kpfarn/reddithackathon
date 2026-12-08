@@ -1,4 +1,5 @@
 import { redis } from '@devvit/web/server';
+import type { T1, T3 } from '@devvit/shared-types/tid.js';
 import type {
   AtlasSummary,
   LeaderboardEntry,
@@ -410,6 +411,25 @@ export const recordFinish = async (
 };
 
 export const getRankForUser = getRank;
+
+const scoreThreadKey = (postId: T3): string =>
+  `${KEY_PREFIX}:post:${postId}:score-thread`;
+
+const isCommentId = (value: string): value is T1 => value.startsWith('t1_');
+
+export const getScoreThreadId = async (postId: T3): Promise<T1 | null> => {
+  const value = await redis.get(scoreThreadKey(postId));
+  return value && isCommentId(value) ? value : null;
+};
+
+export const setScoreThreadId = async (
+  postId: T3,
+  commentId: T1
+): Promise<void> => {
+  await redis.set(scoreThreadKey(postId), commentId, {
+    expiration: new Date(Date.now() + 90 * 86_400_000),
+  });
+};
 
 const commentedKey = (dayKey: string, userId: string): string =>
   `${KEY_PREFIX}:day:${dayKey}:user:${userId}:commented`;
