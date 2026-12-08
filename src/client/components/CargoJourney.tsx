@@ -33,6 +33,8 @@ const MAP = {
   home: '#b9e6a7',
   homeAlt: '#a5d994',
   homeEdge: '#5ea875',
+  paper: '#e8e0c8',
+  coast: '#9a8a6e',
   ink: '#123c4a',
   coral: '#ff5a36',
   cream: '#fff8e6',
@@ -73,6 +75,9 @@ const CHECKPOINTS: Checkpoint[] = [
     soft: MAP.orangeSoft,
   },
 ];
+
+const LAND_PATH =
+  'M0 150 C35 142 65 148 100 158 C135 168 155 150 190 150 C225 150 250 160 290 152 C330 144 360 156 400 150 C440 144 470 160 510 152 C550 144 580 150 610 148 L610 240 L0 240 Z';
 
 const ROUTE_PATH =
   'M80 190 C130 170 170 150 200 150 C240 150 290 170 330 170 C370 170 410 120 450 120 C490 120 520 150 545 150';
@@ -228,6 +233,32 @@ const Palm = ({
   </g>
 );
 
+const Canopy = ({
+  x,
+  y,
+  scale = 1,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+}) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <path
+      d="M0 8 C-5 8 -8 4 -7 0 C-7 -5 -3 -8 1 -7 C3 -11 9 -10 10 -5 C14 -5 15 0 12 4 C10 8 4 9 0 8 Z"
+      fill={MAP.jungleAlt}
+      stroke={MAP.jungleEdge}
+      strokeWidth={1.2}
+      strokeLinejoin="round"
+    />
+    <path
+      d="M0 8 V14"
+      stroke={MAP.ink}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+    />
+  </g>
+);
+
 const Cactus = ({
   x,
   y,
@@ -359,33 +390,6 @@ const City = ({
   </g>
 );
 
-const Mountain = ({
-  x,
-  y,
-  scale = 1,
-}: {
-  x: number;
-  y: number;
-  scale?: number;
-}) => (
-  <g transform={`translate(${x} ${y}) scale(${scale})`}>
-    <path
-      d="M-32 32 L0 -42 L32 32 Z"
-      fill={MAP.highlandAlt}
-      stroke={MAP.highlandEdge}
-      strokeWidth={2}
-      strokeLinejoin="round"
-    />
-    <path
-      d="M-12 4 L0 -42 L12 4 Q0 10 -12 4 Z"
-      fill={MAP.cream}
-      stroke={MAP.ink}
-      strokeWidth={1.4}
-      strokeLinejoin="round"
-    />
-  </g>
-);
-
 const Cloud = ({
   x,
   y,
@@ -453,50 +457,69 @@ export const CargoJourney = ({
         strokeLinecap="round"
       />
 
+      <defs>
+        <clipPath id="cargo-biome-land">
+          <path d={LAND_PATH} />
+        </clipPath>
+      </defs>
+
+      <path d={LAND_PATH} fill={MAP.paper} />
+      <g clipPath="url(#cargo-biome-land)">
+        <path
+          d="M0 100 H160 C150 130 170 160 156 190 C146 215 160 230 150 250 H0 Z"
+          fill={MAP.jungle}
+        />
+        <path
+          d="M145 100 H405 C395 130 415 160 400 190 C390 215 405 230 395 250 H145 Z"
+          fill={MAP.highland}
+        />
+        <path
+          d="M390 100 H525 C515 130 535 160 520 190 C510 215 525 230 515 250 H390 Z"
+          fill={MAP.desert}
+        />
+        <path
+          d="M510 100 H610 V250 H510 C520 230 505 210 515 190 C525 170 510 130 510 100 Z"
+          fill={MAP.home}
+        />
+        <path
+          d="M30 150 C60 162 76 184 72 208 C69 224 80 234 96 240"
+          fill="none"
+          stroke={MAP.blue}
+          strokeWidth={3}
+          strokeLinecap="round"
+          opacity={0.4}
+        />
+      </g>
+      <path d={LAND_PATH} fill="none" stroke={MAP.coast} strokeWidth={2} />
+
       <path
-        d="M0 145 C28 134 58 140 78 156 C98 172 122 164 146 180 C166 194 162 218 146 240 L0 240 Z"
-        fill={MAP.jungle}
-        stroke={MAP.jungleEdge}
-        strokeWidth={2}
-      />
-      <path
-        d="M132 124 C160 110 194 120 216 110 C242 98 270 106 296 116 C322 126 344 118 370 132 C396 146 408 172 390 194 C372 214 338 204 308 210 C278 216 250 200 220 208 C190 216 160 202 150 182 C140 162 116 138 132 124 Z"
-        fill={MAP.highland}
+        d="M160 205 L185 168 L205 180 L230 145 L255 175 L280 158 L305 188 L330 160 L355 195 L380 205 Z"
+        fill={MAP.highlandAlt}
         stroke={MAP.highlandEdge}
         strokeWidth={2}
+        strokeLinejoin="round"
       />
       <path
-        d="M468 128 C496 108 530 112 558 122 C590 134 610 150 610 180 L610 240 L478 240 C456 218 452 190 462 166 C468 152 460 140 468 128 Z"
-        fill={MAP.desert}
-        stroke={MAP.desertEdge}
-        strokeWidth={2}
+        d="M230 145 L241 163 L219 163 Z"
+        fill={MAP.cream}
+        stroke={MAP.ink}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
       />
       <path
-        d="M34 44 C48 34 74 36 86 48 C98 60 90 78 72 82 C54 86 36 74 30 60 C26 52 28 48 34 44 Z"
-        fill={MAP.jungleAlt}
-        stroke={MAP.jungleEdge}
-        strokeWidth={2}
+        d="M330 160 L339 174 L321 174 Z"
+        fill={MAP.cream}
+        stroke={MAP.ink}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
       />
-
       <path
-        d="M30 150 C60 162 76 184 72 208 C69 224 80 234 96 240"
-        fill="none"
-        stroke={MAP.blue}
-        strokeWidth={3}
-        strokeLinecap="round"
-        opacity={0.45}
+        d="M280 158 L288 170 L272 170 Z"
+        fill={MAP.cream}
+        stroke={MAP.ink}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
       />
-
-      <path
-        d="M500 150 C525 130 574 134 598 154 C610 172 600 212 570 220 C540 226 510 208 503 182 Z"
-        fill={MAP.home}
-        stroke={MAP.homeEdge}
-        strokeWidth={2}
-      />
-
-      <Mountain x={205} y={185} scale={0.9} />
-      <Mountain x={265} y={195} scale={1.15} />
-      <Mountain x={328} y={185} scale={0.8} />
 
       <path
         d="M420 210 Q452 190 486 210"
@@ -512,57 +535,30 @@ export const CargoJourney = ({
         strokeWidth={2}
         opacity={0.55}
       />
-      <path
-        d="M495 194 Q520 178 545 194"
-        fill="none"
-        stroke={MAP.desertEdge}
-        strokeWidth={2}
-        opacity={0.55}
-      />
 
-      <Palm x={52} y={56} scale={0.55} />
-      <Palm x={68} y={64} scale={0.45} />
-      <Palm x={52} y={196} scale={0.75} />
-      <Palm x={88} y={208} scale={0.9} />
-      <Palm x={125} y={184} scale={0.65} />
-      <Hut x={110} y={218} />
-      <Hut x={136} y={226} />
-      <Tree x={250} y={205} scale={0.7} />
-      <Tree x={370} y={205} scale={0.75} />
-      <Cactus x={420} y={214} scale={0.9} />
-      <Cactus x={485} y={198} scale={0.8} />
-      <Cactus x={600} y={214} scale={0.8} />
-      <Palm x={580} y={200} scale={0.75} />
-      <City x={552} y={188} scale={0.8} />
+      <Canopy x={42} y={184} scale={0.8} />
+      <Canopy x={66} y={198} scale={1} />
+      <Canopy x={90} y={182} scale={0.7} />
+      <Canopy x={108} y={206} scale={0.9} />
+      <Canopy x={128} y={190} scale={0.75} />
+      <Canopy x={144} y={214} scale={0.65} />
+      <Palm x={55} y={208} scale={0.55} />
+      <Palm x={100} y={222} scale={0.5} />
+      <Hut x={112} y={216} />
+      <Hut x={134} y={224} />
+
+      <Tree x={185} y={208} scale={0.65} />
+      <Tree x={365} y={208} scale={0.7} />
+      <Cactus x={420} y={214} scale={0.8} />
+      <Cactus x={492} y={202} scale={0.7} />
+      <City x={552} y={188} scale={0.9} />
+      <Palm x={585} y={205} scale={0.55} />
 
       <Cloud x={330} y={34} scale={0.9} />
       <Cloud x={535} y={42} scale={0.65} />
       <Bird x={250} y={82} />
       <Bird x={405} y={62} />
       <Bird x={488} y={88} />
-
-      <g
-        fill={MAP.ink}
-        opacity={0.45}
-        fontFamily="inherit"
-        fontSize={8}
-        fontWeight={700}
-        letterSpacing={1.4}
-        textAnchor="middle"
-      >
-        <text x={63} y={232}>
-          JUNGLE
-        </text>
-        <text x={265} y={232}>
-          HIGHLANDS
-        </text>
-        <text x={485} y={232}>
-          DESERT
-        </text>
-        <text x={570} y={232}>
-          HOME
-        </text>
-      </g>
 
       <path
         d={ROUTE_PATH}
